@@ -3624,9 +3624,9 @@
       </Doc>
       <Doc>
         <Name>..\..\User\Test\test.c</Name>
-        <ColumnNumber>0</ColumnNumber>
+        <ColumnNumber>14</ColumnNumber>
         <TopLine>439</TopLine>
-        <CurrentLine>468</CurrentLine>
+        <CurrentLine>456</CurrentLine>
         <Folding>1</Folding>
         <ContractedFolders></ContractedFolders>
         <PaneID>0</PaneID>
