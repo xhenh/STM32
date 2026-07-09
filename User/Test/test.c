@@ -260,6 +260,11 @@ void jiemian()
 	OLED_Clear();								         	    //清屏
 	Index_Static();                           //静态内容显示
 	GetWeather();
+	if (join_retry < 3)
+	{
+		GetTime();				//开机自动同步一次网络时间
+		DS1302_Write_Time_8266();	//写入DS1302
+	}
 	LED1 = 1;
 }
 void ESP8266_StaTcpClient_UnvarnishTest ( void )
@@ -328,6 +333,7 @@ void ESP8266_StaTcpClient_UnvarnishTest ( void )
 			 }
 			}		 				
 		}
+		Delay_ms(200);	//加延时，稳定显示，防止秒钟乱跳
 	}
 }
 uint16_t atoi16(char* str,uint16_t base )
@@ -386,8 +392,33 @@ void GetTime_ds1302(void)
 }
 void GetTime(void)
 {
-	while ( !	ESP8266_Link_Server ( enumTCP, BEIJING_TIME_IP, BEIJING_TIME_Port, Single_ID_0 ) );
-	while ( ! ESP8266_UnvarnishSend () );//进入透传	
+	uint8_t link_retry = 0;
+	uint8_t us_retry = 0;
+	uint8_t http_retry = 0;
+	
+	while ( ! ESP8266_Link_Server ( enumTCP, BEIJING_TIME_IP, BEIJING_TIME_Port, Single_ID_0 ) )
+	{
+		if (++link_retry >= 5) break;
+		Delay_ms(1000);
+	}
+	if (link_retry >= 5)
+	{
+		printf ( "\r\n网络时间服务器连接失败\r\n" );
+		return;
+	}
+	
+	while ( ! ESP8266_UnvarnishSend () )//进入透传
+	{
+		if (++us_retry >= 5) break;
+		Delay_ms(500);
+	}
+	if (us_retry >= 5)
+	{
+		printf ( "\r\n透传模式进入失败\r\n" );
+		ESP8266_Cmd ( "AT+CIPCLOSE", "OK", 0, 50 );
+		return;
+	}
+	
 	time_flag=1;
 	while(time_flag)
 	{
@@ -399,30 +430,58 @@ void GetTime(void)
 		{
 			time_flag=0;
 		}
+		if (++http_retry >= 15)	//约3秒超时
+		{
+			printf ( "\r\n获取网络时间超时\r\n" );
+			break;
+		}
 	}
-	p=strtok(strEsp8266_Fram_Record .Data_RX_BUF,"_");
-	p=strtok(NULL,",");p=strtok(NULL,",");
-	printf ( "\r\n%s\r\n",p);
-	
-	p1=strtok(NULL,",");
-	p1=strtok(NULL,",");
-	printf ( "\r\n%s\r\n",p1);	//week_1 星期
- ///////////////////////////////////
- 	memcpy(tmp,&p[16],2);
-	setTime[0]=atoi16(tmp,16);//转换16进制 方便写入时钟IC
-	memcpy(tmp,&p[19],2);
-	setTime[1]=atoi16(tmp,16);
-	memcpy(tmp,&p[22],2);
-	setTime[2]=atoi16(tmp,16);
-	memcpy(tmp,&p[25],2);
-	setTime[3]=atoi16(tmp,16);
-	memcpy(tmp,&p[28],2);
-	setTime[4]=atoi16(tmp,16);
-	memcpy(tmp,&p[31],2);
-	setTime[5]=atoi16(tmp,16);
-	
-  memcpy(tmp1,&p1[10],1);
-	setTime[6]=atoi16(tmp1,16);//星期
+	if (time_flag == 0)	//只有成功获取到时间才解析
+	{
+		char *resp = strEsp8266_Fram_Record .Data_RX_BUF;
+		char *pdt, *pw;
+		uint8_t w;
+		
+		// 找 "datetime_1":" ，后面跟 "2026-07-10 01:40:04"
+		pdt = strstr(resp, "\"datetime_1\":\"");
+		if (pdt)
+		{
+			pdt += 14;	// 跳过 "datetime_1":" 共14个字符
+			
+			// 年份取后两位，如 "26" -> BCD 0x26
+			tmp[0] = pdt[2]; tmp[1] = pdt[3]; tmp[2] = 0;
+			setTime[0] = atoi16(tmp, 16);
+			
+			tmp[0] = pdt[5]; tmp[1] = pdt[6]; tmp[2] = 0;
+			setTime[1] = atoi16(tmp, 16);
+			
+			tmp[0] = pdt[8]; tmp[1] = pdt[9]; tmp[2] = 0;
+			setTime[2] = atoi16(tmp, 16);
+			
+			tmp[0] = pdt[11]; tmp[1] = pdt[12]; tmp[2] = 0;
+			setTime[3] = atoi16(tmp, 16);
+			
+			tmp[0] = pdt[14]; tmp[1] = pdt[15]; tmp[2] = 0;
+			setTime[4] = atoi16(tmp, 16);
+			
+			tmp[0] = pdt[17]; tmp[1] = pdt[18]; tmp[2] = 0;
+			setTime[5] = atoi16(tmp, 16);
+			
+			printf("\r\n网络时间: %c%c%c%c-%c%c-%c%c %c%c:%c%c:%c%c\r\n",
+				pdt[0],pdt[1],pdt[2],pdt[3],pdt[5],pdt[6],pdt[8],pdt[9],
+				pdt[11],pdt[12],pdt[14],pdt[15],pdt[17],pdt[18]);
+		}
+		
+		// 找 "week_1":" 获取星期 (1=周一 ... 7=周日)
+		pw = strstr(resp, "\"week_1\":\"");
+		if (pw)
+		{
+			pw += 9;	// 跳过 "week_1":"
+			w = pw[0] - '0';
+			if (w >= 7) w = 0;	// DS1302: 0=周日
+			setTime[6] = w;
+		}
+	}
 
 	strEsp8266_Fram_Record .InfBit .FramLength=0;
 	memset(strEsp8266_Fram_Record .Data_RX_BUF,0,sizeof(strEsp8266_Fram_Record .Data_RX_BUF));
@@ -434,10 +493,32 @@ void GetTime(void)
 //知心天气api接口
 void GetWeather(void)
 {
-
-	while ( !	ESP8266_Link_Server ( enumTCP, GUANGZHOU_WEATHER_IP, GUANGZHOU_WEATHER_Port, Single_ID_0 ) );
+	uint8_t link_retry = 0;
+	uint8_t us_retry = 0;
+	uint8_t http_retry = 0;
 	
-	while ( ! ESP8266_UnvarnishSend () );
+	while ( ! ESP8266_Link_Server ( enumTCP, GUANGZHOU_WEATHER_IP, GUANGZHOU_WEATHER_Port, Single_ID_0 ) )
+	{
+		if (++link_retry >= 5) break;
+		Delay_ms(1000);
+	}
+	if (link_retry >= 5)
+	{
+		printf ( "\r\n天气服务器连接失败\r\n" );
+		return;
+	}
+	
+	while ( ! ESP8266_UnvarnishSend () )
+	{
+		if (++us_retry >= 5) break;
+		Delay_ms(500);
+	}
+	if (us_retry >= 5)
+	{
+		printf ( "\r\n天气透传模式进入失败\r\n" );
+		ESP8266_Cmd ( "AT+CIPCLOSE", "OK", 0, 50 );
+		return;
+	}
 	
 	weather_flag=1;
 	while(weather_flag)
@@ -450,26 +531,33 @@ void GetWeather(void)
 		{
 			weather_flag=0;
 		}
+		if (++http_retry >= 15)	//约3秒超时
+		{
+			printf ( "\r\n获取天气数据超时\r\n" );
+			break;
+		}
 	}
 		
 		
-	p2=strtok(strEsp8266_Fram_Record .Data_RX_BUF,"_");
-	
-	p2=strtok(NULL,",");
-	
-	p2=strtok(NULL,",");
-	
-	p2=strtok(NULL,"d");	
-	p2=strtok(NULL,"\"");
-	
-	p2=strtok(NULL,"\"");
-	p2=strtok(NULL,"\"");
-	
-	printf ( "\r\n%s\r\n", p2 );
+	if (weather_flag == 0)	//只有成功获取到天气才解析
+	{
+		p2=strtok(strEsp8266_Fram_Record .Data_RX_BUF,"_");
+		
+		p2=strtok(NULL,",");
+		
+		p2=strtok(NULL,",");
+		
+		p2=strtok(NULL,"d");	
+		p2=strtok(NULL,"\"");
+		
+		p2=strtok(NULL,"\"");
+		p2=strtok(NULL,"\"");
+		
+		printf ( "\r\n%s\r\n", p2 );
 
-	weather=atoi16(p2,10);
-	
-	switch(weather)
+		weather=atoi16(p2,10);
+		
+		switch(weather)
 	{
 		case 0:	OLED_ShowCHinese(2,4,22);//晴
 						OLED_ShowCHinese(18,4,23);//
@@ -750,6 +838,7 @@ void GetWeather(void)
 						//OLED_ShowCHinese(50,4,23);//
 						//OLED_ShowCHinese(66,4,23);	
 		break;		
+		}
 	}
 
 	strEsp8266_Fram_Record .InfBit .FramLength=0;

@@ -29,11 +29,9 @@ int main ( void )
 	WIFI_Config_Show();
 	printf ( "\r\nWecome!\r\n" );        	    //打印测试例程提示信息
   
-  while (1){
 	LED1 = 0;
-	ESP8266_StaTcpClient_UnvarnishTest();     //建立TCP/IP连接
+	ESP8266_StaTcpClient_UnvarnishTest();     //建立TCP/IP连接（内部有主循环，不会返回）
 	LED1 = 1;
-	}
 		
 	 
 	
