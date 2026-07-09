@@ -14,23 +14,23 @@
 
 int main ( void )
 {
-	SysTick_Init();         								  //配置 SysTick 为 1ms 中断一次 
-	Delay_us(100000);                         //延时100ms等待电压稳定
-  USARTx_Config();        								  //初始化串口1
-	ESP8266_Init();        								    //初始化WiFi模块使用的接口和外设
+	SysTick_Init();         								  //???? SysTick ? 1ms ?ж???? 
+	Delay_us(100000);                         //???100ms?????????
+  USARTx_Config();        								  //?????????1
+	ESP8266_Init();        								    //?????WiFi??????????????
 	DS1302_Init();
 	Init_LEDpin();
 	Key_GPIO_Config();
 	KEY_Init();
-	DHT11_Init();	//温湿度初始化
-	OLED_Init();															//初始化OLED  
-	OLED_Clear();								         	    //清屏
+	DHT11_Init();	//?????????
+	OLED_Init();															//?????OLED  
+	OLED_Clear();								         	    //????
 	BASIC_TIM_Init();
 	WIFI_Config_Show();
-	printf ( "\r\nWecome!\r\n" );        	    //打印测试例程提示信息
+	printf ( "\r\nWecome!\r\n" );        	    //?????????????????
   
 	LED1 = 0;
-	ESP8266_StaTcpClient_UnvarnishTest();     //建立TCP/IP连接（内部有主循环，不会返回）
+	ESP8266_StaTcpClient_UnvarnishTest();     //????TCP/IP????????????????????????
 	LED1 = 1;
 		
 	 

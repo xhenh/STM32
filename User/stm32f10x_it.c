@@ -149,7 +149,7 @@ void SysTick_Handler(void)
 }
 
 
-uint32_t time_i;
+volatile uint32_t time_i;
 void  BASIC_TIM_IRQHandler (void)
 {
 	if ( TIM_GetITStatus( BASIC_TIM, TIM_IT_Update) != RESET ) 

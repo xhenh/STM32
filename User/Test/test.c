@@ -31,11 +31,87 @@ char nn,yy,rr,ss,ff,mm;
 void GetTime_ds1302(void);
 u8 temperature,humidity;
 u16 pm;
+extern u8 time_buf[8];	//??????ds1302.c
 u8 key_mode=0,key_mode2=0,xianshi_flag=0;
 u8 caiji=0,key_bit=0;
 u8 moden=0;
+
+//========== 软件RTC（绕过DS1302，用TIM2的10ms中断计时） ==========
+static uint32_t g_rtc_last_tick = 0;
+static uint16_t g_rtc_year = 2026;
+static uint8_t g_rtc_mon = 1;
+static uint8_t g_rtc_day = 1;
+static uint8_t g_rtc_hour = 0;
+static uint8_t g_rtc_min = 0;
+static uint8_t g_rtc_sec = 0;
+static uint8_t g_rtc_week = 0;	// 0=周日, 1=周一 ... 6=周六
+
+static uint8_t is_leap_year(uint16_t year)
+{
+	return (year % 4 == 0 && year % 100 != 0) || (year % 400 == 0);
+}
+
+static uint8_t days_in_month(uint16_t year, uint8_t month)
+{
+	const uint8_t days[] = {31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31};
+	if (month == 2 && is_leap_year(year)) return 29;
+	return days[month - 1];
+}
+
+// 从网络时间同步软件RTC
+void SoftRTC_Sync(uint16_t year, uint8_t mon, uint8_t day,
+                  uint8_t hour, uint8_t min, uint8_t sec, uint8_t week)
+{
+	g_rtc_year = year;
+	g_rtc_mon = mon;
+	g_rtc_day = day;
+	g_rtc_hour = hour;
+	g_rtc_min = min;
+	g_rtc_sec = sec;
+	g_rtc_week = week;
+	g_rtc_last_tick = time_i;
+	printf("SoftRTC同步: %04d-%02d-%02d %02d:%02d:%02d 星期%d\r\n",
+		year, mon, day, hour, min, sec, week);
+}
+
+// 每次主循环调用，处理秒递增和进位
+void SoftRTC_Tick(void)
+{
+	uint32_t now = time_i;
+	
+	while ((now - g_rtc_last_tick) >= 100) {	// 100个10ms = 1秒
+		g_rtc_last_tick += 100;
+		g_rtc_sec++;
+		if (g_rtc_sec < 60) continue;
+		g_rtc_sec = 0;
+		g_rtc_min++;
+		if (g_rtc_min < 60) continue;
+		g_rtc_min = 0;
+		g_rtc_hour++;
+		if (g_rtc_hour < 24) continue;
+		g_rtc_hour = 0;
+		g_rtc_week++;
+		if (g_rtc_week >= 7) g_rtc_week = 0;
+		g_rtc_day++;
+		if (g_rtc_day <= days_in_month(g_rtc_year, g_rtc_mon)) continue;
+		g_rtc_day = 1;
+		g_rtc_mon++;
+		if (g_rtc_mon <= 12) continue;
+		g_rtc_mon = 1;
+		g_rtc_year++;
+	}
+}
 u8 set_s_numA_L=20,set_s_numA_H=90;
 u8 set_w_numA_L=10,set_w_numA_H=38;
+
+// 把OLED上显示的所有内容输出到串口
+void Dump_Display(void)
+{
+	printf("[屏幕] %04d-%02d-%02d %02d:%02d:%02d | 星期%d | 天气码:%d | 温度:%dC 湿度:%d%% | 阈值:温度[%d-%d] 湿度[%d-%d]\r\n",
+		g_rtc_year, g_rtc_mon, g_rtc_day, g_rtc_hour, g_rtc_min, g_rtc_sec,
+		g_rtc_week, weather, temperature, humidity,
+		set_w_numA_L, set_w_numA_H, set_s_numA_L, set_s_numA_H);
+}
 
 #define KEY0  PAin(5)   	
 #define KEY1  PAin(6)	 
@@ -45,13 +121,13 @@ u8 set_w_numA_L=10,set_w_numA_H=38;
 void KEY_Init(void)
 {
 	GPIO_InitTypeDef GPIO_InitStructure;
- 	RCC_APB2PeriphClockCmd(RCC_APB2Periph_GPIOA,ENABLE);//使能PORTA时钟
+ 	RCC_APB2PeriphClockCmd(RCC_APB2Periph_GPIOA,ENABLE);//???PORTA???
 	GPIO_InitStructure.GPIO_Pin  = GPIO_Pin_5|GPIO_Pin_6|GPIO_Pin_7|GPIO_Pin_8;//
-	GPIO_InitStructure.GPIO_Mode = GPIO_Mode_IPU; //设置成上拉输入
- 	GPIO_Init(GPIOA, &GPIO_InitStructure);//初始化GPIOA0
+	GPIO_InitStructure.GPIO_Mode = GPIO_Mode_IPU; //???ó?????????
+ 	GPIO_Init(GPIOA, &GPIO_InitStructure);//?????GPIOA0
 	
 }
-//按键扫描设置湿度的上下限
+//?????????????????????
 void scant()
   {
 
@@ -81,7 +157,7 @@ void scant()
 					default :break;
 			     }
 			}
-						/////////////设置温度的上限////////////////////////
+						/////////////????????????////////////////////////
        if(key_mode==1&&key_bit==1){
 				 if(!KEY1){
 					Delay_us(100000);
@@ -111,7 +187,7 @@ void scant()
 				 
 				OLED_ShowNum(48,0,set_w_numA_H,2,16);
 		}
-			 /////////////设置温度的下限////////////////////////
+			 /////////////????????????////////////////////////
 			if(key_mode==2&&key_bit==1){
 				 if(!KEY1){
 					 Delay_us(100000);
@@ -143,7 +219,7 @@ void scant()
 		}
 			
 			
-			/////////////设置湿度的上限////////////////////////
+			/////////////????????????////////////////////////
        if(key_mode==3&&key_bit==1){
 				 if(!KEY1){
 					Delay_us(100000);
@@ -173,7 +249,7 @@ void scant()
 				 
 				OLED_ShowNum(48,2,set_s_numA_H,2,16);
 		}
-			 /////////////设置湿度的下限////////////////////////
+			 /////////////????????????////////////////////////
 			if(key_mode==4&&key_bit==1){
 				 if(!KEY1){
 					 Delay_us(100000);
@@ -207,7 +283,7 @@ void scant()
 		
 			
 }
-void key()  //切换页面模式
+void key()  //?л??????
 {
 
 		if(!KEY3){
@@ -238,7 +314,7 @@ void jiemian()
 {
 	uint8_t join_retry = 0;
 	
-  printf ( "\r\n正在配置 ESP8266 ......\r\n" );
+  printf ( "\r\n???????? ESP8266 ......\r\n" );
 	macESP8266_CH_ENABLE();	
 	ESP8266_AT_Test ();
 	ESP8266_Net_Mode_Choose ( STA );
@@ -249,21 +325,29 @@ void jiemian()
 	ESP8266_Enable_MultipleId ( DISABLE );
 	if (join_retry >= 3)
 	{
-		printf ( "\r\nWiFi连接失败，跳过网络功能\r\n" );
+		printf ( "\r\nWiFi连接失败\r\n" );
 		OLED_ShowCHinese(0,6,54);
 		OLED_ShowCHinese(16,6,55);
 		OLED_ShowCHinese(32,6,56);
 		OLED_ShowCHinese(48,6,57);
 	}
 	else
-	printf ( "\r\n配置 ESP8266 完毕\r\n" );
-	OLED_Clear();								         	    //清屏
-	Index_Static();                           //静态内容显示
+	printf ( "\r\nESP8266连接成功\r\n" );
+	OLED_Clear();
+	Index_Static();
 	GetWeather();
 	if (join_retry < 3)
 	{
-		GetTime();				//开机自动同步一次网络时间
-		DS1302_Write_Time_8266();	//写入DS1302
+		GetTime();
+		{	// 从网络时间同步软件RTC（setTime是BCD格式）
+			uint16_t syear = 2000 + ((setTime[0] >> 4) * 10 + (setTime[0] & 0x0F));
+			uint8_t smon   = ((setTime[1] >> 4) * 10 + (setTime[1] & 0x0F));
+			uint8_t sday   = ((setTime[2] >> 4) * 10 + (setTime[2] & 0x0F));
+			uint8_t shour  = ((setTime[3] >> 4) * 10 + (setTime[3] & 0x0F));
+			uint8_t smin   = ((setTime[4] >> 4) * 10 + (setTime[4] & 0x0F));
+			uint8_t ssec   = ((setTime[5] >> 4) * 10 + (setTime[5] & 0x0F));
+			SoftRTC_Sync(syear, smon, sday, shour, smin, ssec, setTime[6]);
+		}
 	}
 	LED1 = 1;
 }
@@ -273,67 +357,78 @@ void ESP8266_StaTcpClient_UnvarnishTest ( void )
 	jiemian();
 	while (1)
 	{					
-		  key();//页面切换
+		  key();
 	   if(moden==0){	
-			if(Key_Scan(macKEY2_GPIO_PORT,macKEY2_GPIO_PIN) == KEY_ON  )//KEY按键按下
+			if(Key_Scan(macKEY2_GPIO_PORT,macKEY2_GPIO_PIN) == KEY_ON)
 			{ 
-				GetWeather();//获取天气信息
-				GetTime();//获取网络时间后 给DS1302
-				DS1302_Write_Time_8266();//获得时间后写入给DS1302		
+				GetWeather();
+				GetTime();
+				{	// 重新同步软件RTC
+					uint16_t syear = 2000 + ((setTime[0] >> 4) * 10 + (setTime[0] & 0x0F));
+					uint8_t smon   = ((setTime[1] >> 4) * 10 + (setTime[1] & 0x0F));
+					uint8_t sday   = ((setTime[2] >> 4) * 10 + (setTime[2] & 0x0F));
+					uint8_t shour  = ((setTime[3] >> 4) * 10 + (setTime[3] & 0x0F));
+					uint8_t smin   = ((setTime[4] >> 4) * 10 + (setTime[4] & 0x0F));
+					uint8_t ssec   = ((setTime[5] >> 4) * 10 + (setTime[5] & 0x0F));
+					SoftRTC_Sync(syear, smon, sday, shour, smin, ssec, setTime[6]);
+				}
 			}
-			DS1302_Get_Time(time1);
-			nian=time1[2]*10+time1[3];
-			yue=time1[4]*10+time1[5];
-			ri=time1[6]*10+time1[7];
-			shi=time1[9]*10+time1[10];
-			fen=time1[11]*10+time1[12];
-			miao=time1[13]*10+time1[14];	
-			GetTime_ds1302();//获取星期		
-			OLED_ShowNum(5,0,20,2,16);//获取DS1302时间
-			OLED_ShowNum(21,0,nian,2,16);
+			// 使用软件RTC，完全绕过DS1302
+			SoftRTC_Tick();
+			nian = g_rtc_year;
+			yue = g_rtc_mon;
+			ri = g_rtc_day;
+			shi = g_rtc_hour;
+			fen = g_rtc_min;
+			miao = g_rtc_sec;	
+			GetTime_ds1302();		
+			printf("显示: %04d-%02d-%02d %02d:%02d:%02d\r\n", nian,yue,ri,shi,fen,miao);
+			Dump_Display();
+			OLED_ShowNum(5,0,nian/100,2,16);
+			OLED_ShowNum(21,0,nian%100,2,16);
 			OLED_ShowNum(62,0,yue,2,16);
 			OLED_ShowNum(99,0,ri,2,16);
 			OLED_ShowNum(30,6,shi,2,16);
 			OLED_ShowNum(59,6,fen,2,16);
 			OLED_ShowNum(86,6,miao,2,16);
 				
-			DHT11_Read_Data(&temperature,&humidity);	//读取温湿度值				
-			if((temperature>set_w_numA_H||temperature<set_w_numA_L)||(humidity>set_s_numA_H||humidity<set_s_numA_L)){    //说明温湿度过高过低  
+			DHT11_Read_Data(&temperature,&humidity);				
+			if((temperature>set_w_numA_H||temperature<set_w_numA_L)||(humidity>set_s_numA_H||humidity<set_s_numA_L)){    
 			
-			 		 LED1=~LED1; // 蜂鸣器报警
+			 		 LED1=~LED1;
 			}
 			else{  
 				
-				   LED1=0;		//关闭蜂鸣器	
+				   LED1=0;
 			 }
 		  }			
-		 if(moden==1){	      //切换页面 按键设置温湿度上下限
+		 if(moden==1){	      
 	    scant();
 			if(caiji==0){ 
-			DHT11_Read_Data(&temperature,&humidity);	//读取温湿度值				
-			OLED_ShowCHinese(0,0,76);			//温度
+			DHT11_Read_Data(&temperature,&humidity);				
+			OLED_ShowCHinese(0,0,76);
 		  OLED_ShowCHinese(16,0,78);		   
-			OLED_ShowString(32,0,":",16);//：
+			OLED_ShowString(32,0,":",16);
 			OLED_ShowNum(48,0,temperature,2,16);	
       OLED_ShowCHinese(64,0,14);
 			 
-			OLED_ShowCHinese(0,2,77);			//湿度
+			OLED_ShowCHinese(0,2,77);
 		  OLED_ShowCHinese(16,2,78);		   
-			OLED_ShowString(32,2,":",16);//：	 
+			OLED_ShowString(32,2,":",16);	 
 			OLED_ShowNum(48,2,humidity,2,16);
 			OLED_ShowCHinese(64,2,15);
 			 
-		  if((temperature>set_w_numA_H||temperature<set_w_numA_L)||(humidity>set_s_numA_H||humidity<set_s_numA_L)){    //说明温湿度过高过低  
+		  if((temperature>set_w_numA_H||temperature<set_w_numA_L)||(humidity>set_s_numA_H||humidity<set_s_numA_L)){    
 			
-			 		 LED1=~LED1; // 蜂鸣器报警
+			 		 LED1=~LED1;
 			}
 			else{  
 				
-				   LED1=0;		//关闭蜂鸣器	
+				   LED1=0;
 			 }
 			}		 				
 		}
-		Delay_ms(200);	//加延时，稳定显示，防止秒钟乱跳
+		Delay_ms(200);
 	}
 }
 uint16_t atoi16(char* str,uint16_t base )
@@ -357,7 +452,7 @@ char c2d(uint8_t c)
 }
 void GetTime_ds1302(void)
 {
-  week=time1[8];//读取ds1302的星期
+  week=g_rtc_week;
 	switch(week)
 	{
 		case 0: OLED_ShowCHinese(112,4,13);
@@ -403,18 +498,18 @@ void GetTime(void)
 	}
 	if (link_retry >= 5)
 	{
-		printf ( "\r\n网络时间服务器连接失败\r\n" );
+		printf ( "\r\n???????????????????\r\n" );
 		return;
 	}
 	
-	while ( ! ESP8266_UnvarnishSend () )//进入透传
+	while ( ! ESP8266_UnvarnishSend () )//???????
 	{
 		if (++us_retry >= 5) break;
 		Delay_ms(500);
 	}
 	if (us_retry >= 5)
 	{
-		printf ( "\r\n透传模式进入失败\r\n" );
+		printf ( "\r\n????????????\r\n" );
 		ESP8266_Cmd ( "AT+CIPCLOSE", "OK", 0, 50 );
 		return;
 	}
@@ -423,32 +518,32 @@ void GetTime(void)
 	while(time_flag)
 	{
 		sprintf ( cStr,"GET http://api.nowapi.com/?app=life.time&appkey=66949&sign=be1afb945065491a16ca30e41cee2a2f&format=json\n" );
-		ESP8266_SendString ( ENABLE, cStr, 0, Single_ID_0 );               //发送数据
+		ESP8266_SendString ( ENABLE, cStr, 0, Single_ID_0 );               //????????
 		Delay_ms ( 200 );
 		printf ( "\r\n%s\r\n", strEsp8266_Fram_Record .Data_RX_BUF );
 		if(strstr(strEsp8266_Fram_Record .Data_RX_BUF,"week_4"))
 		{
 			time_flag=0;
 		}
-		if (++http_retry >= 15)	//约3秒超时
+		if (++http_retry >= 15)	//?3???
 		{
-			printf ( "\r\n获取网络时间超时\r\n" );
+			printf ( "\r\n???????????\r\n" );
 			break;
 		}
 	}
-	if (time_flag == 0)	//只有成功获取到时间才解析
+	if (time_flag == 0)	//??г??????????????
 	{
 		char *resp = strEsp8266_Fram_Record .Data_RX_BUF;
 		char *pdt, *pw;
 		uint8_t w;
 		
-		// 找 "datetime_1":" ，后面跟 "2026-07-10 01:40:04"
+		// ?? "datetime_1":" ??????? "2026-07-10 01:40:04"
 		pdt = strstr(resp, "\"datetime_1\":\"");
 		if (pdt)
 		{
-			pdt += 14;	// 跳过 "datetime_1":" 共14个字符
+			pdt += 14;	// ???? "datetime_1":" ??14?????
 			
-			// 年份取后两位，如 "26" -> BCD 0x26
+			// ????????λ???? "26" -> BCD 0x26
 			tmp[0] = pdt[2]; tmp[1] = pdt[3]; tmp[2] = 0;
 			setTime[0] = atoi16(tmp, 16);
 			
@@ -467,16 +562,16 @@ void GetTime(void)
 			tmp[0] = pdt[17]; tmp[1] = pdt[18]; tmp[2] = 0;
 			setTime[5] = atoi16(tmp, 16);
 			
-			printf("\r\n网络时间: %c%c%c%c-%c%c-%c%c %c%c:%c%c:%c%c\r\n",
+			printf("\r\n???????: %c%c%c%c-%c%c-%c%c %c%c:%c%c:%c%c\r\n",
 				pdt[0],pdt[1],pdt[2],pdt[3],pdt[5],pdt[6],pdt[8],pdt[9],
 				pdt[11],pdt[12],pdt[14],pdt[15],pdt[17],pdt[18]);
 		}
 		
-		// 找 "week_1":" 获取星期 (1=周一 ... 7=周日)
+		// ?? "week_1":" ??????? (1=??? ... 7=????)
 		pw = strstr(resp, "\"week_1\":\"");
 		if (pw)
 		{
-			pw += 9;	// 跳过 "week_1":"
+			pw += 10;	// 跳过 "week_1":" 共10个字符
 			w = pw[0] - '0';
 			if (w >= 7) w = 0;	// DS1302: 0=周日
 			setTime[6] = w;
@@ -490,7 +585,7 @@ void GetTime(void)
 	ESP8266_Cmd ( "AT+CIPCLOSE", "OK", 0, 50 ) ;
 	
 }
-//知心天气api接口
+//???????api???
 void GetWeather(void)
 {
 	uint8_t link_retry = 0;
@@ -504,7 +599,7 @@ void GetWeather(void)
 	}
 	if (link_retry >= 5)
 	{
-		printf ( "\r\n天气服务器连接失败\r\n" );
+		printf ( "\r\n?????????????????\r\n" );
 		return;
 	}
 	
@@ -515,7 +610,7 @@ void GetWeather(void)
 	}
 	if (us_retry >= 5)
 	{
-		printf ( "\r\n天气透传模式进入失败\r\n" );
+		printf ( "\r\n????????????????\r\n" );
 		ESP8266_Cmd ( "AT+CIPCLOSE", "OK", 0, 50 );
 		return;
 	}
@@ -524,22 +619,22 @@ void GetWeather(void)
 	while(weather_flag)
 	{
 		sprintf ( cStr,"GET https://api.seniverse.com/v3/weather/now.json?key=S7eUt5NTJNBL6Dupq&location=shenzhen&language=zh-Hans&unit=c\n" );
-		ESP8266_SendString ( ENABLE, cStr, 0, Single_ID_0 );               //发送数据
+		ESP8266_SendString ( ENABLE, cStr, 0, Single_ID_0 );               //????????
 		Delay_ms ( 200 );
 		printf ( "\r\n%s\r\n", strEsp8266_Fram_Record .Data_RX_BUF );
 		if(strstr(strEsp8266_Fram_Record .Data_RX_BUF,"last_update"))
 		{
 			weather_flag=0;
 		}
-		if (++http_retry >= 15)	//约3秒超时
+		if (++http_retry >= 15)	//?3???
 		{
-			printf ( "\r\n获取天气数据超时\r\n" );
+			printf ( "\r\n?????????????\r\n" );
 			break;
 		}
 	}
 		
 		
-	if (weather_flag == 0)	//只有成功获取到天气才解析
+	if (weather_flag == 0)	//??г????????????????
 	{
 		p2=strtok(strEsp8266_Fram_Record .Data_RX_BUF,"_");
 		
@@ -559,281 +654,281 @@ void GetWeather(void)
 		
 		switch(weather)
 	{
-		case 0:	OLED_ShowCHinese(2,4,22);//晴
+		case 0:	OLED_ShowCHinese(2,4,22);//??
 						OLED_ShowCHinese(18,4,23);//
 						OLED_ShowCHinese(34,4,23);//
 						OLED_ShowCHinese(50,4,23);//
 						//OLED_ShowCHinese(66,4,23);//	
 		       
 		break;
-		case 1: OLED_ShowCHinese(2,4,22);//晴
+		case 1: OLED_ShowCHinese(2,4,22);//??
 						OLED_ShowCHinese(18,4,23);//
 						OLED_ShowCHinese(34,4,23);//
 						//OLED_ShowCHinese(50,4,23);//
 						//OLED_ShowCHinese(66,4,23);//
            
 		break;
-		case 2: OLED_ShowCHinese(2,4,22);//晴
+		case 2: OLED_ShowCHinese(2,4,22);//??
 						OLED_ShowCHinese(18,4,23);//
 						OLED_ShowCHinese(34,4,23);//
 						//OLED_ShowCHinese(50,4,23);//
 						//OLED_ShowCHinese(66,4,23);//
             	
 		break;
-		case 3: OLED_ShowCHinese(2,4,22);//晴
+		case 3: OLED_ShowCHinese(2,4,22);//??
 						OLED_ShowCHinese(18,4,23);//
 						OLED_ShowCHinese(34,4,23);//
 						//OLED_ShowCHinese(50,4,23);//
 						//OLED_ShowCHinese(66,4,23);//
            						
 		break;
-		case 4: OLED_ShowCHinese(2,4,19);//多
-						OLED_ShowCHinese(18,4,20);//云
+		case 4: OLED_ShowCHinese(2,4,19);//??
+						OLED_ShowCHinese(18,4,20);//??
 						OLED_ShowCHinese(34,4,23);//
 						//OLED_ShowCHinese(50,4,23);//
 						//OLED_ShowCHinese(66,4,23);//
            					
 		break;
-		case 5: OLED_ShowCHinese(2,4,22);//晴
-						OLED_ShowCHinese(18,4,24);//间
-						OLED_ShowCHinese(34,4,19);//多
-						OLED_ShowCHinese(50,4,20);//云	
+		case 5: OLED_ShowCHinese(2,4,22);//??
+						OLED_ShowCHinese(18,4,24);//??
+						OLED_ShowCHinese(34,4,19);//??
+						OLED_ShowCHinese(50,4,20);//??	
 						//OLED_ShowCHinese(66,4,23);//
            					
 		break;
-		case 6: OLED_ShowCHinese(2,4,22);//晴
-						OLED_ShowCHinese(18,4,24);//间
-						OLED_ShowCHinese(34,4,19);//多
-						OLED_ShowCHinese(50,4,20);//云	
+		case 6: OLED_ShowCHinese(2,4,22);//??
+						OLED_ShowCHinese(18,4,24);//??
+						OLED_ShowCHinese(34,4,19);//??
+						OLED_ShowCHinese(50,4,20);//??	
 						//OLED_ShowCHinese(66,4,23);//
 						
 		break;
-		case 7:	OLED_ShowCHinese(2,4,25);//大
-						OLED_ShowCHinese(18,4,26);//部
-						OLED_ShowCHinese(34,4,19);//多
-						OLED_ShowCHinese(50,4,20);//云	
+		case 7:	OLED_ShowCHinese(2,4,25);//??
+						OLED_ShowCHinese(18,4,26);//??
+						OLED_ShowCHinese(34,4,19);//??
+						OLED_ShowCHinese(50,4,20);//??	
 						//OLED_ShowCHinese(66,4,23);//	
 					
 		break;
-		case 8: OLED_ShowCHinese(2,4,25);//大
-						OLED_ShowCHinese(18,4,26);//部
-						OLED_ShowCHinese(34,4,19);//多
-						OLED_ShowCHinese(50,4,20);//云
+		case 8: OLED_ShowCHinese(2,4,25);//??
+						OLED_ShowCHinese(18,4,26);//??
+						OLED_ShowCHinese(34,4,19);//??
+						OLED_ShowCHinese(50,4,20);//??
 						//OLED_ShowCHinese(66,4,23);//
             
 		break;
-		case 9: OLED_ShowCHinese(2,4,27);//阴
+		case 9: OLED_ShowCHinese(2,4,27);//??
 						OLED_ShowCHinese(18,4,23);//
 						OLED_ShowCHinese(34,4,23);//
 						//OLED_ShowCHinese(50,4,23);//
 						//OLED_ShowCHinese(66,4,23);//
 						
 		break;
-		case 10:OLED_ShowCHinese(2,4,28);//阵
-						OLED_ShowCHinese(18,4,29);//雨
+		case 10:OLED_ShowCHinese(2,4,28);//??
+						OLED_ShowCHinese(18,4,29);//??
 						OLED_ShowCHinese(34,4,23);//
 						//OLED_ShowCHinese(50,4,23);//
 						//OLED_ShowCHinese(66,4,23);//
             				
 		break;
-		case 11:OLED_ShowCHinese(2,4,30);//雷
-						OLED_ShowCHinese(18,4,28);//阵
-						OLED_ShowCHinese(34,4,29);//雨
+		case 11:OLED_ShowCHinese(2,4,30);//??
+						OLED_ShowCHinese(18,4,28);//??
+						OLED_ShowCHinese(34,4,29);//??
 						//OLED_ShowCHinese(50,4,23);//
 						//OLED_ShowCHinese(66,4,23);//
             						
 		break;
-		case 12:OLED_ShowCHinese(2,4,30);//雷
-						OLED_ShowCHinese(18,4,28);//阵
-						OLED_ShowCHinese(34,4,29);//雨
-						OLED_ShowCHinese(50,4,31);//冰	
-						//OLED_ShowCHinese(66,4,32);//雹	
+		case 12:OLED_ShowCHinese(2,4,30);//??
+						OLED_ShowCHinese(18,4,28);//??
+						OLED_ShowCHinese(34,4,29);//??
+						OLED_ShowCHinese(50,4,31);//??	
+						//OLED_ShowCHinese(66,4,32);//??	
 						
 		break;
-		case 13:OLED_ShowCHinese(2,4,33);//小
-						OLED_ShowCHinese(18,4,29);//雨
+		case 13:OLED_ShowCHinese(2,4,33);//С
+						OLED_ShowCHinese(18,4,29);//??
 						OLED_ShowCHinese(34,4,23);//
 						//OLED_ShowCHinese(50,4,23);//
 						//OLED_ShowCHinese(66,4,23);//
             							
 		break;
-		case 14:OLED_ShowCHinese(2,4,34);//中
-						OLED_ShowCHinese(18,4,29);//雨
+		case 14:OLED_ShowCHinese(2,4,34);//??
+						OLED_ShowCHinese(18,4,29);//??
 						OLED_ShowCHinese(34,4,23);//
 						//OLED_ShowCHinese(50,4,23);//
 						//OLED_ShowCHinese(66,4,23);//
 							
 		break;
-		case 15:OLED_ShowCHinese(2,4,25);//大
-						OLED_ShowCHinese(18,4,29);//雨
+		case 15:OLED_ShowCHinese(2,4,25);//??
+						OLED_ShowCHinese(18,4,29);//??
 						OLED_ShowCHinese(34,4,23);//
 						//OLED_ShowCHinese(50,4,23);//
 						//OLED_ShowCHinese(66,4,23);//
 						
 		break;
-		case 16:OLED_ShowCHinese(2,4,35);//暴
-						OLED_ShowCHinese(18,4,29);//雨
+		case 16:OLED_ShowCHinese(2,4,35);//??
+						OLED_ShowCHinese(18,4,29);//??
 						OLED_ShowCHinese(34,4,23);//
 						//OLED_ShowCHinese(50,4,23);//
 						//OLED_ShowCHinese(66,4,23);//
 						
 		break;
-		case 17:OLED_ShowCHinese(2,4,25);//大
-						OLED_ShowCHinese(18,4,35);//暴
-						OLED_ShowCHinese(34,4,29);//雨
+		case 17:OLED_ShowCHinese(2,4,25);//??
+						OLED_ShowCHinese(18,4,35);//??
+						OLED_ShowCHinese(34,4,29);//??
 						//OLED_ShowCHinese(50,4,23);//
 						//OLED_ShowCHinese(66,4,23);//	
 						
 		break;
-		case 18:OLED_ShowCHinese(2,4,36);//特
-						OLED_ShowCHinese(18,4,25);//大
-						OLED_ShowCHinese(34,4,35);//暴
-						OLED_ShowCHinese(50,4,29);//雨
+		case 18:OLED_ShowCHinese(2,4,36);//??
+						OLED_ShowCHinese(18,4,25);//??
+						OLED_ShowCHinese(34,4,35);//??
+						OLED_ShowCHinese(50,4,29);//??
 						//OLED_ShowCHinese(66,4,23);//
 					
 		break;
-		case 19:OLED_ShowCHinese(2,4,37);//冻
-						OLED_ShowCHinese(18,4,29);//雨		
+		case 19:OLED_ShowCHinese(2,4,37);//??
+						OLED_ShowCHinese(18,4,29);//??		
 						OLED_ShowCHinese(34,4,23);//
 						//OLED_ShowCHinese(50,4,23);//
 						//OLED_ShowCHinese(66,4,23);//
 							
 		break;
-		case 20:OLED_ShowCHinese(2,4,29);//雨	
-						OLED_ShowCHinese(18,4,38);//夹
-						OLED_ShowCHinese(34,4,39);//雪	
+		case 20:OLED_ShowCHinese(2,4,29);//??	
+						OLED_ShowCHinese(18,4,38);//??
+						OLED_ShowCHinese(34,4,39);//?	
 						//OLED_ShowCHinese(50,4,23);//
 						//OLED_ShowCHinese(66,4,23);//	
 							
 		break;
-		case 21:OLED_ShowCHinese(2,4,28);//阵
-						OLED_ShowCHinese(18,4,39);//雪		
+		case 21:OLED_ShowCHinese(2,4,28);//??
+						OLED_ShowCHinese(18,4,39);//?		
 						OLED_ShowCHinese(34,4,23);//
 						//OLED_ShowCHinese(50,4,23);//
 						//OLED_ShowCHinese(66,4,23);//
 						
 		break;
-		case 22:OLED_ShowCHinese(2,4,33);//小
-						OLED_ShowCHinese(18,4,39);//雪	
+		case 22:OLED_ShowCHinese(2,4,33);//С
+						OLED_ShowCHinese(18,4,39);//?	
 						OLED_ShowCHinese(34,4,23);//
 						//OLED_ShowCHinese(50,4,23);//
 						//OLED_ShowCHinese(66,4,23);//	
 						
 		break;
-		case 23:OLED_ShowCHinese(2,4,34);//中
-						OLED_ShowCHinese(18,4,39);//雪	
+		case 23:OLED_ShowCHinese(2,4,34);//??
+						OLED_ShowCHinese(18,4,39);//?	
 						OLED_ShowCHinese(34,4,23);//
 						//OLED_ShowCHinese(50,4,23);//
 						//OLED_ShowCHinese(66,4,23);//
 							
 		break;
-		case 24:OLED_ShowCHinese(2,4,25);//大
-						OLED_ShowCHinese(18,4,39);//雪	
+		case 24:OLED_ShowCHinese(2,4,25);//??
+						OLED_ShowCHinese(18,4,39);//?	
 						OLED_ShowCHinese(34,4,23);//
 						//OLED_ShowCHinese(50,4,23);//
 						//OLED_ShowCHinese(66,4,23);//	
 						
 		break;
-		case 25:OLED_ShowCHinese(2,4,35);//暴
-						OLED_ShowCHinese(18,4,39);//雪	
+		case 25:OLED_ShowCHinese(2,4,35);//??
+						OLED_ShowCHinese(18,4,39);//?	
 						OLED_ShowCHinese(34,4,23);//
 						//OLED_ShowCHinese(50,4,23);//
 						//OLED_ShowCHinese(66,4,23);//
           							
 		break;
-		case 26:OLED_ShowCHinese(2,4,40);//浮
-						OLED_ShowCHinese(18,4,41);//尘	
+		case 26:OLED_ShowCHinese(2,4,40);//??
+						OLED_ShowCHinese(18,4,41);//??	
 						OLED_ShowCHinese(34,4,23);//
 						//OLED_ShowCHinese(50,4,23);//
 						//OLED_ShowCHinese(66,4,23);//	
 						
 		break;
-		case 27:OLED_ShowCHinese(2,4,42);//扬
-						OLED_ShowCHinese(18,4,43);//沙	
+		case 27:OLED_ShowCHinese(2,4,42);//??
+						OLED_ShowCHinese(18,4,43);//?	
 						OLED_ShowCHinese(34,4,23);//
 						//OLED_ShowCHinese(50,4,23);//
 						//OLED_ShowCHinese(66,4,23);//
 							
 		break;
-		case 28:OLED_ShowCHinese(2,4,43);//沙	
-						OLED_ShowCHinese(18,4,41);//尘			
-						OLED_ShowCHinese(34,4,35);//暴
+		case 28:OLED_ShowCHinese(2,4,43);//?	
+						OLED_ShowCHinese(18,4,41);//??			
+						OLED_ShowCHinese(34,4,35);//??
 						//OLED_ShowCHinese(50,4,23);//
 						//OLED_ShowCHinese(66,4,23);//
 						
 		break;
-		case 29:OLED_ShowCHinese(2,4,44);//强
-						OLED_ShowCHinese(18,4,43);//沙	
-						OLED_ShowCHinese(34,4,41);//尘	
-						//OLED_ShowCHinese(50,4,35);//暴
+		case 29:OLED_ShowCHinese(2,4,44);//?
+						OLED_ShowCHinese(18,4,43);//?	
+						OLED_ShowCHinese(34,4,41);//??	
+						//OLED_ShowCHinese(50,4,35);//??
 						//OLED_ShowCHinese(66,4,23);//	
 						
 		break;
-		case 30:OLED_ShowCHinese(2,4,45);//雾
+		case 30:OLED_ShowCHinese(2,4,45);//??
 						OLED_ShowCHinese(18,4,23);//
 						OLED_ShowCHinese(34,4,23);//
 						//OLED_ShowCHinese(50,4,23);//
 						//OLED_ShowCHinese(66,4,23);//	
 						
 		break;
-		case 31:OLED_ShowCHinese(2,4,46);//霾
+		case 31:OLED_ShowCHinese(2,4,46);//??
 						OLED_ShowCHinese(18,4,23);//
 						OLED_ShowCHinese(34,4,23);//
 						//OLED_ShowCHinese(50,4,23);//
 						//OLED_ShowCHinese(66,4,23);//	
 						
 		break;
-		case 32:OLED_ShowCHinese(2,4,47);//风
+		case 32:OLED_ShowCHinese(2,4,47);//??
 						OLED_ShowCHinese(18,4,23);//
 						OLED_ShowCHinese(34,4,23);//
 						//OLED_ShowCHinese(50,4,23);//
 						//OLED_ShowCHinese(66,4,23);//
 						
 		break;
-		case 33:OLED_ShowCHinese(2,4,25);//大
-						OLED_ShowCHinese(18,4,47);//风
+		case 33:OLED_ShowCHinese(2,4,25);//??
+						OLED_ShowCHinese(18,4,47);//??
 						OLED_ShowCHinese(34,4,23);//
 						//OLED_ShowCHinese(50,4,23);//
 						//OLED_ShowCHinese(66,4,23);//
 						
 		break;
-		case 34:OLED_ShowCHinese(2,4,48);//飓
-						OLED_ShowCHinese(18,4,47);//风
+		case 34:OLED_ShowCHinese(2,4,48);//?
+						OLED_ShowCHinese(18,4,47);//??
 						OLED_ShowCHinese(34,4,23);//
 						//OLED_ShowCHinese(50,4,23);//
 						//OLED_ShowCHinese(66,4,23);//
 							
 		break;
-		case 35:OLED_ShowCHinese(2,4,49);//热
-						OLED_ShowCHinese(18,4,50);//带
-						OLED_ShowCHinese(34,4,47);//风		
-						OLED_ShowCHinese(50,4,35);//暴
+		case 35:OLED_ShowCHinese(2,4,49);//??
+						OLED_ShowCHinese(18,4,50);//??
+						OLED_ShowCHinese(34,4,47);//??		
+						OLED_ShowCHinese(50,4,35);//??
 						//OLED_ShowCHinese(66,4,23);//
 						
 		break;
-		case 36:OLED_ShowCHinese(2,4,51);//龙
-						OLED_ShowCHinese(18,4,52);//卷
-						OLED_ShowCHinese(34,4,47);//风		
+		case 36:OLED_ShowCHinese(2,4,51);//??
+						OLED_ShowCHinese(18,4,52);//??
+						OLED_ShowCHinese(34,4,47);//??		
 						//OLED_ShowCHinese(50,4,23);//
 						//OLED_ShowCHinese(66,4,23);//	
 						
 		break;
-		case 37:OLED_ShowCHinese(2,4,53);//冷
+		case 37:OLED_ShowCHinese(2,4,53);//??
 						OLED_ShowCHinese(18,4,23);//
 						OLED_ShowCHinese(34,4,23);//
 						//OLED_ShowCHinese(50,4,23);//
 						//OLED_ShowCHinese(66,4,23);//
 						
 		break;
-		case 38:OLED_ShowCHinese(2,4,49);//热
+		case 38:OLED_ShowCHinese(2,4,49);//??
 						OLED_ShowCHinese(18,4,23);//
 						OLED_ShowCHinese(34,4,23);//
 						//OLED_ShowCHinese(50,4,23);//
 						//OLED_ShowCHinese(66,4,23);//
 						
 		break;
-		default:OLED_ShowCHinese(2,4,54);//未
-						OLED_ShowCHinese(18,4,55);//知
+		default:OLED_ShowCHinese(2,4,54);//δ
+						OLED_ShowCHinese(18,4,55);//?
 						OLED_ShowCHinese(34,4,23);//
 						//OLED_ShowCHinese(50,4,23);//
 						//OLED_ShowCHinese(66,4,23);	

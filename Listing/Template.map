@@ -33,7 +33,7 @@ Section Cross References
     main.o(.text) refers to dht11.o(.text) for DHT11_Init
     main.o(.text) refers to oled.o(.text) for OLED_Init
     main.o(.text) refers to bsp_timbase.o(.text) for BASIC_TIM_Init
-    main.o(.text) refers to printf3.o(i.__0printf$3) for __2printf
+    main.o(.text) refers to printf6.o(i.__0printf$6) for __2printf
     stm32f10x_it.o(.text) refers to bsp_systick.o(.text) for TimingDelay_Decrement
     stm32f10x_it.o(.text) refers to stm32f10x_tim.o(.text) for TIM_GetITStatus
     stm32f10x_it.o(.text) refers to stm32f10x_usart.o(.text) for USART_GetITStatus
@@ -52,28 +52,28 @@ Section Cross References
     bsp_esp8266.o(.text) refers to stm32f10x_usart.o(.text) for USART_Init
     bsp_esp8266.o(.text) refers to bsp_systick.o(.text) for Delay_us
     bsp_esp8266.o(.text) refers to common.o(.text) for USART_printf
-    bsp_esp8266.o(.text) refers to printf3.o(i.__0printf$3) for __2printf
+    bsp_esp8266.o(.text) refers to printf6.o(i.__0printf$6) for __2printf
     bsp_esp8266.o(.text) refers to strstr.o(.text) for strstr
-    bsp_esp8266.o(.text) refers to printf3.o(i.__0sprintf$3) for __2sprintf
+    bsp_esp8266.o(.text) refers to printf6.o(i.__0sprintf$6) for __2sprintf
     bsp_esp8266.o(.text) refers to memseta.o(.text) for __aeabi_memclr4
     bsp_esp8266.o(.text) refers to bsp_esp8266.o(.bss) for strEsp8266_Fram_Record
     common.o(.text) refers to stm32f10x_usart.o(.text) for USART_SendData
+    test.o(.text) refers to printf6.o(i.__0printf$6) for __2printf
     test.o(.text) refers to stm32f10x_rcc.o(.text) for RCC_APB2PeriphClockCmd
     test.o(.text) refers to stm32f10x_gpio.o(.text) for GPIO_Init
     test.o(.text) refers to oled.o(.text) for OLED_ShowString
     test.o(.text) refers to bsp_systick.o(.text) for Delay_us
+    test.o(.text) refers to test.o(.data) for g_rtc_year
+    test.o(.text) refers to stm32f10x_it.o(.data) for time_i
+    test.o(.text) refers to test.o(.conststring) for .conststring
     test.o(.text) refers to bsp_esp8266.o(.text) for ESP8266_Link_Server
-    test.o(.text) refers to printf3.o(i.__0printf$3) for __2printf
-    test.o(.text) refers to printf3.o(i.__0sprintf$3) for __2sprintf
+    test.o(.text) refers to printf6.o(i.__0sprintf$6) for __2sprintf
     test.o(.text) refers to strstr.o(.text) for strstr
     test.o(.text) refers to strtok.o(.text) for strtok
-    test.o(.text) refers to test.o(.data) for key_mode
-    test.o(.text) refers to test.o(.conststring) for .conststring
     test.o(.text) refers to test.o(.bss) for cStr
     test.o(.text) refers to bsp_esp8266.o(.bss) for strEsp8266_Fram_Record
     test.o(.text) refers to memseta.o(.text) for __aeabi_memclr
     test.o(.text) refers to bsp_key.o(.text) for Index_Static
-    test.o(.text) refers to ds1302.o(.text) for DS1302_Write_Time_8266
     test.o(.text) refers to bsp_pcf8563.o(.data) for setTime
     test.o(.text) refers to dht11.o(.text) for DHT11_Read_Data
     oled.o(.text) refers to stm32f10x_gpio.o(.text) for GPIO_SetBits
@@ -415,37 +415,37 @@ Image Symbol Table
     Symbol Name                              Value     Ov Type        Size  Object(Section)
 
     ../clib/../cmprslib/lz77c.c              0x00000000   Number         0  __dclz77c.o ABSOLUTE
-    ../clib/microlib/division.c              0x00000000   Number         0  uidiv.o ABSOLUTE
     ../clib/microlib/division.c              0x00000000   Number         0  uldiv.o ABSOLUTE
-    ../clib/microlib/init/entry.s            0x00000000   Number         0  entry11b.o ABSOLUTE
-    ../clib/microlib/init/entry.s            0x00000000   Number         0  entry12a.o ABSOLUTE
-    ../clib/microlib/init/entry.s            0x00000000   Number         0  entry12b.o ABSOLUTE
-    ../clib/microlib/init/entry.s            0x00000000   Number         0  entry7b.o ABSOLUTE
+    ../clib/microlib/division.c              0x00000000   Number         0  uidiv.o ABSOLUTE
     ../clib/microlib/init/entry.s            0x00000000   Number         0  entry10a.o ABSOLUTE
-    ../clib/microlib/init/entry.s            0x00000000   Number         0  entry8b.o ABSOLUTE
-    ../clib/microlib/init/entry.s            0x00000000   Number         0  entry.o ABSOLUTE
-    ../clib/microlib/init/entry.s            0x00000000   Number         0  entry10b.o ABSOLUTE
-    ../clib/microlib/init/entry.s            0x00000000   Number         0  entry11a.o ABSOLUTE
     ../clib/microlib/init/entry.s            0x00000000   Number         0  entry9b.o ABSOLUTE
+    ../clib/microlib/init/entry.s            0x00000000   Number         0  entry.o ABSOLUTE
+    ../clib/microlib/init/entry.s            0x00000000   Number         0  entry12b.o ABSOLUTE
     ../clib/microlib/init/entry.s            0x00000000   Number         0  entry9a.o ABSOLUTE
-    ../clib/microlib/init/entry.s            0x00000000   Number         0  entry8a.o ABSOLUTE
-    ../clib/microlib/init/entry.s            0x00000000   Number         0  entry7a.o ABSOLUTE
-    ../clib/microlib/init/entry.s            0x00000000   Number         0  entry5.o ABSOLUTE
     ../clib/microlib/init/entry.s            0x00000000   Number         0  entry2.o ABSOLUTE
-    ../clib/microlib/longlong.c              0x00000000   Number         0  llushr.o ABSOLUTE
-    ../clib/microlib/longlong.c              0x00000000   Number         0  llsshr.o ABSOLUTE
+    ../clib/microlib/init/entry.s            0x00000000   Number         0  entry5.o ABSOLUTE
+    ../clib/microlib/init/entry.s            0x00000000   Number         0  entry12a.o ABSOLUTE
+    ../clib/microlib/init/entry.s            0x00000000   Number         0  entry8a.o ABSOLUTE
+    ../clib/microlib/init/entry.s            0x00000000   Number         0  entry11b.o ABSOLUTE
+    ../clib/microlib/init/entry.s            0x00000000   Number         0  entry7a.o ABSOLUTE
+    ../clib/microlib/init/entry.s            0x00000000   Number         0  entry11a.o ABSOLUTE
+    ../clib/microlib/init/entry.s            0x00000000   Number         0  entry7b.o ABSOLUTE
+    ../clib/microlib/init/entry.s            0x00000000   Number         0  entry8b.o ABSOLUTE
+    ../clib/microlib/init/entry.s            0x00000000   Number         0  entry10b.o ABSOLUTE
     ../clib/microlib/longlong.c              0x00000000   Number         0  llshl.o ABSOLUTE
-    ../clib/microlib/printf/printf.c         0x00000000   Number         0  printfb.o ABSOLUTE
-    ../clib/microlib/printf/printf.c         0x00000000   Number         0  printf0.o ABSOLUTE
-    ../clib/microlib/printf/printf.c         0x00000000   Number         0  printf3.o ABSOLUTE
-    ../clib/microlib/printf/printf.c         0x00000000   Number         0  printf8.o ABSOLUTE
-    ../clib/microlib/printf/printf.c         0x00000000   Number         0  printf7.o ABSOLUTE
+    ../clib/microlib/longlong.c              0x00000000   Number         0  llsshr.o ABSOLUTE
+    ../clib/microlib/longlong.c              0x00000000   Number         0  llushr.o ABSOLUTE
     ../clib/microlib/printf/printf.c         0x00000000   Number         0  printf6.o ABSOLUTE
-    ../clib/microlib/printf/printf.c         0x00000000   Number         0  printf1.o ABSOLUTE
+    ../clib/microlib/printf/printf.c         0x00000000   Number         0  printfb.o ABSOLUTE
     ../clib/microlib/printf/printf.c         0x00000000   Number         0  printf5.o ABSOLUTE
     ../clib/microlib/printf/printf.c         0x00000000   Number         0  printf4.o ABSOLUTE
+    ../clib/microlib/printf/printf.c         0x00000000   Number         0  printf3.o ABSOLUTE
     ../clib/microlib/printf/printf.c         0x00000000   Number         0  printf2.o ABSOLUTE
+    ../clib/microlib/printf/printf.c         0x00000000   Number         0  printf1.o ABSOLUTE
+    ../clib/microlib/printf/printf.c         0x00000000   Number         0  printf0.o ABSOLUTE
     ../clib/microlib/printf/printf.c         0x00000000   Number         0  printfa.o ABSOLUTE
+    ../clib/microlib/printf/printf.c         0x00000000   Number         0  printf8.o ABSOLUTE
+    ../clib/microlib/printf/printf.c         0x00000000   Number         0  printf7.o ABSOLUTE
     ../clib/microlib/printf/stubs.s          0x00000000   Number         0  stubs.o ABSOLUTE
     ../clib/microlib/stdio/streams.c         0x00000000   Number         0  stdout.o ABSOLUTE
     ../clib/microlib/string/memset.c         0x00000000   Number         0  memseta.o ABSOLUTE
@@ -540,31 +540,37 @@ Image Symbol Table
     .text                                    0x08002794   Section        0  common.o(.text)
     itoa                                     0x08002795   Thumb Code    98  common.o(.text)
     .text                                    0x080028fc   Section        0  test.o(.text)
-    .text                                    0x08003cbc   Section        0  oled.o(.text)
-    .text                                    0x08004204   Section        0  bsp_key.o(.text)
-    .text                                    0x080043b8   Section        0  bsp_timbase.o(.text)
-    BASIC_TIM_NVIC_Config                    0x080043b9   Thumb Code    42  bsp_timbase.o(.text)
-    BASIC_TIM_Mode_Config                    0x080043e3   Thumb Code    62  bsp_timbase.o(.text)
-    .text                                    0x0800442c   Section        0  ds1302.o(.text)
-    .text                                    0x080047a4   Section        0  led.o(.text)
-    .text                                    0x080047dc   Section        0  dht11.o(.text)
-    .text                                    0x08004998   Section        0  memseta.o(.text)
-    .text                                    0x080049bc   Section        0  strstr.o(.text)
-    .text                                    0x080049e0   Section        0  strtok.o(.text)
-    .text                                    0x08004a24   Section        0  uidiv.o(.text)
-    .text                                    0x08004a50   Section       36  init.o(.text)
-    .text                                    0x08004a74   Section        0  __dclz77c.o(.text)
-    i.__0printf$3                            0x08004ad4   Section        0  printf3.o(i.__0printf$3)
-    i.__0sprintf$3                           0x08004af4   Section        0  printf3.o(i.__0sprintf$3)
-    i.__scatterload_copy                     0x08004b1c   Section       14  handlers.o(i.__scatterload_copy)
-    i.__scatterload_null                     0x08004b2a   Section        2  handlers.o(i.__scatterload_null)
-    i.__scatterload_zeroinit                 0x08004b2c   Section       14  handlers.o(i.__scatterload_zeroinit)
-    i._printf_core                           0x08004b3c   Section        0  printf3.o(i._printf_core)
-    _printf_core                             0x08004b3d   Thumb Code   436  printf3.o(i._printf_core)
-    i._sputc                                 0x08004cf4   Section        0  printf3.o(i._sputc)
-    _sputc                                   0x08004cf5   Thumb Code    10  printf3.o(i._sputc)
-    .constdata                               0x08004cfe   Section     2072  oled.o(.constdata)
-    .conststring                             0x08005518   Section      221  test.o(.conststring)
+    is_leap_year                             0x080028fd   Thumb Code    52  test.o(.text)
+    days_in_month                            0x08002931   Thumb Code    38  test.o(.text)
+    .text                                    0x08004088   Section        0  oled.o(.text)
+    .text                                    0x080045d0   Section        0  bsp_key.o(.text)
+    .text                                    0x08004784   Section        0  bsp_timbase.o(.text)
+    BASIC_TIM_NVIC_Config                    0x08004785   Thumb Code    42  bsp_timbase.o(.text)
+    BASIC_TIM_Mode_Config                    0x080047af   Thumb Code    62  bsp_timbase.o(.text)
+    .text                                    0x080047f8   Section        0  ds1302.o(.text)
+    .text                                    0x08004b70   Section        0  led.o(.text)
+    .text                                    0x08004ba8   Section        0  dht11.o(.text)
+    .text                                    0x08004d64   Section        0  memseta.o(.text)
+    .text                                    0x08004d88   Section        0  strstr.o(.text)
+    .text                                    0x08004dac   Section        0  strtok.o(.text)
+    .text                                    0x08004df0   Section        0  uidiv.o(.text)
+    .text                                    0x08004e1c   Section       36  init.o(.text)
+    .text                                    0x08004e40   Section        0  __dclz77c.o(.text)
+    i.__0printf$6                            0x08004ea0   Section        0  printf6.o(i.__0printf$6)
+    i.__0sprintf$6                           0x08004ec0   Section        0  printf6.o(i.__0sprintf$6)
+    i.__scatterload_copy                     0x08004ee8   Section       14  handlers.o(i.__scatterload_copy)
+    i.__scatterload_null                     0x08004ef6   Section        2  handlers.o(i.__scatterload_null)
+    i.__scatterload_zeroinit                 0x08004ef8   Section       14  handlers.o(i.__scatterload_zeroinit)
+    i._printf_core                           0x08004f08   Section        0  printf6.o(i._printf_core)
+    _printf_core                             0x08004f09   Thumb Code   748  printf6.o(i._printf_core)
+    i._printf_post_padding                   0x080051f8   Section        0  printf6.o(i._printf_post_padding)
+    _printf_post_padding                     0x080051f9   Thumb Code    36  printf6.o(i._printf_post_padding)
+    i._printf_pre_padding                    0x0800521c   Section        0  printf6.o(i._printf_pre_padding)
+    _printf_pre_padding                      0x0800521d   Thumb Code    46  printf6.o(i._printf_pre_padding)
+    i._sputc                                 0x0800524a   Section        0  printf6.o(i._sputc)
+    _sputc                                   0x0800524b   Thumb Code    10  printf6.o(i._sputc)
+    .constdata                               0x08005254   Section     2072  oled.o(.constdata)
+    .conststring                             0x08005a6c   Section      333  test.o(.conststring)
     .data                                    0x20000000   Section       20  system_stm32f10x.o(.data)
     .data                                    0x20000014   Section       20  stm32f10x_rcc.o(.data)
     APBAHBPrescTable                         0x20000014   Data          16  stm32f10x_rcc.o(.data)
@@ -572,16 +578,24 @@ Image Symbol Table
     .data                                    0x20000028   Section        4  stm32f10x_it.o(.data)
     .data                                    0x2000002c   Section        4  bsp_systick.o(.data)
     TimingDelay                              0x2000002c   Data           4  bsp_systick.o(.data)
-    .data                                    0x20000030   Section       76  test.o(.data)
-    .data                                    0x2000007c   Section     5056  oled.o(.data)
-    .data                                    0x2000143c   Section       17  bsp_pcf8563.o(.data)
-    .data                                    0x2000144d   Section        8  ds1302.o(.data)
-    .data                                    0x20001458   Section        4  strtok.o(.data)
-    state                                    0x20001458   Data           4  strtok.o(.data)
-    .data                                    0x2000145c   Section        4  stdout.o(.data)
-    .bss                                     0x20001460   Section     1026  bsp_esp8266.o(.bss)
-    .bss                                     0x20001862   Section     1515  test.o(.bss)
-    STACK                                    0x20001e50   Section     1024  startup_stm32f10x_md.o(STACK)
+    .data                                    0x20000030   Section       88  test.o(.data)
+    g_rtc_last_tick                          0x20000078   Data           4  test.o(.data)
+    g_rtc_year                               0x2000007c   Data           2  test.o(.data)
+    g_rtc_mon                                0x2000007e   Data           1  test.o(.data)
+    g_rtc_day                                0x2000007f   Data           1  test.o(.data)
+    g_rtc_hour                               0x20000080   Data           1  test.o(.data)
+    g_rtc_min                                0x20000081   Data           1  test.o(.data)
+    g_rtc_sec                                0x20000082   Data           1  test.o(.data)
+    g_rtc_week                               0x20000083   Data           1  test.o(.data)
+    .data                                    0x20000088   Section     5056  oled.o(.data)
+    .data                                    0x20001448   Section       17  bsp_pcf8563.o(.data)
+    .data                                    0x20001459   Section        8  ds1302.o(.data)
+    .data                                    0x20001464   Section        4  strtok.o(.data)
+    state                                    0x20001464   Data           4  strtok.o(.data)
+    .data                                    0x20001468   Section        4  stdout.o(.data)
+    .bss                                     0x2000146c   Section     1026  bsp_esp8266.o(.bss)
+    .bss                                     0x2000186e   Section     1515  test.o(.bss)
+    STACK                                    0x20001e60   Section     1024  startup_stm32f10x_md.o(STACK)
 
     Global Symbols
 
@@ -899,84 +913,87 @@ Image Symbol Table
     ESP8266_SendString                       0x08002633   Thumb Code   104  bsp_esp8266.o(.text)
     ESP8266_ReceiveString                    0x0800269b   Thumb Code    88  bsp_esp8266.o(.text)
     USART_printf                             0x080027f7   Thumb Code   262  common.o(.text)
-    KEY_Init                                 0x080028fd   Thumb Code    34  test.o(.text)
-    scant                                    0x0800291f   Thumb Code   694  test.o(.text)
-    c2d                                      0x08002bd5   Thumb Code    54  test.o(.text)
-    atoi16                                   0x08002c0b   Thumb Code    32  test.o(.text)
-    GetWeather                               0x08002c2b   Thumb Code  2106  test.o(.text)
-    key                                      0x08003465   Thumb Code   100  test.o(.text)
-    GetTime                                  0x080034c9   Thumb Code   558  test.o(.text)
-    jiemian                                  0x080036f7   Thumb Code   154  test.o(.text)
-    GetTime_ds1302                           0x08003791   Thumb Code   626  test.o(.text)
-    ESP8266_StaTcpClient_UnvarnishTest       0x08003a03   Thumb Code   602  test.o(.text)
-    IIC_Start                                0x08003cbd   Thumb Code    44  oled.o(.text)
-    IIC_Stop                                 0x08003ce9   Thumb Code    44  oled.o(.text)
-    Write_IIC_Byte                           0x08003d15   Thumb Code    98  oled.o(.text)
-    Write_IIC_Command                        0x08003d77   Thumb Code    32  oled.o(.text)
-    Write_IIC_Data                           0x08003d97   Thumb Code    32  oled.o(.text)
-    OLED_WR_Byte                             0x08003db7   Thumb Code    64  oled.o(.text)
-    Delay_50ms                               0x08003df7   Thumb Code    22  oled.o(.text)
-    Delay_1ms                                0x08003e0d   Thumb Code    26  oled.o(.text)
-    OLED_Set_Pos                             0x08003e27   Thumb Code    44  oled.o(.text)
-    OLED_Display_On                          0x08003e53   Thumb Code    28  oled.o(.text)
-    OLED_Display_Off                         0x08003e6f   Thumb Code    28  oled.o(.text)
-    OLED_Clear                               0x08003e8b   Thumb Code    62  oled.o(.text)
-    OLED_On                                  0x08003ec9   Thumb Code    62  oled.o(.text)
-    OLED_ShowChar                            0x08003f07   Thumb Code   154  oled.o(.text)
-    oled_pow                                 0x08003fa1   Thumb Code    22  oled.o(.text)
-    OLED_ShowNum                             0x08003fb7   Thumb Code   136  oled.o(.text)
-    OLED_ShowString                          0x0800403f   Thumb Code    58  oled.o(.text)
-    OLED_ShowCHinese                         0x08004079   Thumb Code   114  oled.o(.text)
-    OLED_Init                                0x080040eb   Thumb Code   274  oled.o(.text)
-    Key_GPIO_Config                          0x08004205   Thumb Code    32  bsp_key.o(.text)
-    Key_Scan                                 0x08004225   Thumb Code    40  bsp_key.o(.text)
-    Index_Static                             0x0800424d   Thumb Code   134  bsp_key.o(.text)
-    WIFI_Config_Show                         0x080042d3   Thumb Code   224  bsp_key.o(.text)
-    BASIC_TIM_Init                           0x08004421   Thumb Code    12  bsp_timbase.o(.text)
-    DS1302_Init                              0x0800442d   Thumb Code    60  ds1302.o(.text)
-    DS1302_Write_Byte                        0x08004469   Thumb Code   184  ds1302.o(.text)
-    DS1302_Read_Byte                         0x08004521   Thumb Code   204  ds1302.o(.text)
-    DS1302_Write_Time                        0x080045ed   Thumb Code    98  ds1302.o(.text)
-    DS1302_Write_Time_8266                   0x0800464f   Thumb Code    98  ds1302.o(.text)
-    DS1302_Read_Time                         0x080046b1   Thumb Code    78  ds1302.o(.text)
-    DS1302_Get_Time                          0x080046ff   Thumb Code   146  ds1302.o(.text)
-    Init_LEDpin                              0x080047a5   Thumb Code    50  led.o(.text)
-    DHT11_IO_OUT                             0x080047dd   Thumb Code    32  dht11.o(.text)
-    DHT11_IO_IN                              0x080047fd   Thumb Code    32  dht11.o(.text)
-    DHT11_Rst                                0x0800481d   Thumb Code    36  dht11.o(.text)
-    DHT11_Check                              0x08004841   Thumb Code    78  dht11.o(.text)
-    DHT11_Read_Bit                           0x0800488f   Thumb Code    76  dht11.o(.text)
-    DHT11_Read_Byte                          0x080048db   Thumb Code    30  dht11.o(.text)
-    DHT11_Read_Data                          0x080048f9   Thumb Code    88  dht11.o(.text)
-    DHT11_Init                               0x08004951   Thumb Code    58  dht11.o(.text)
-    __aeabi_memset                           0x08004999   Thumb Code    14  memseta.o(.text)
-    __aeabi_memset4                          0x08004999   Thumb Code     0  memseta.o(.text)
-    __aeabi_memset8                          0x08004999   Thumb Code     0  memseta.o(.text)
-    __aeabi_memclr                           0x080049a7   Thumb Code     4  memseta.o(.text)
-    __aeabi_memclr4                          0x080049a7   Thumb Code     0  memseta.o(.text)
-    __aeabi_memclr8                          0x080049a7   Thumb Code     0  memseta.o(.text)
-    _memset$wrapper                          0x080049ab   Thumb Code    18  memseta.o(.text)
-    strstr                                   0x080049bd   Thumb Code    36  strstr.o(.text)
-    strtok                                   0x080049e1   Thumb Code    62  strtok.o(.text)
-    __aeabi_uidiv                            0x08004a25   Thumb Code     0  uidiv.o(.text)
-    __aeabi_uidivmod                         0x08004a25   Thumb Code    44  uidiv.o(.text)
-    __scatterload                            0x08004a51   Thumb Code    28  init.o(.text)
-    __scatterload_rt2                        0x08004a51   Thumb Code     0  init.o(.text)
-    __decompress                             0x08004a75   Thumb Code     0  __dclz77c.o(.text)
-    __decompress2                            0x08004a75   Thumb Code    94  __dclz77c.o(.text)
-    __0printf$3                              0x08004ad5   Thumb Code    22  printf3.o(i.__0printf$3)
-    __1printf$3                              0x08004ad5   Thumb Code     0  printf3.o(i.__0printf$3)
-    __2printf                                0x08004ad5   Thumb Code     0  printf3.o(i.__0printf$3)
-    __0sprintf$3                             0x08004af5   Thumb Code    34  printf3.o(i.__0sprintf$3)
-    __1sprintf$3                             0x08004af5   Thumb Code     0  printf3.o(i.__0sprintf$3)
-    __2sprintf                               0x08004af5   Thumb Code     0  printf3.o(i.__0sprintf$3)
-    __scatterload_copy                       0x08004b1d   Thumb Code    14  handlers.o(i.__scatterload_copy)
-    __scatterload_null                       0x08004b2b   Thumb Code     2  handlers.o(i.__scatterload_null)
-    __scatterload_zeroinit                   0x08004b2d   Thumb Code    14  handlers.o(i.__scatterload_zeroinit)
-    F6x8                                     0x08004cfe   Data         552  oled.o(.constdata)
-    F8X16                                    0x08004f26   Data        1520  oled.o(.constdata)
-    Region$$Table$$Base                      0x080055f8   Number         0  anon$$obj.o(Region$$Table)
-    Region$$Table$$Limit                     0x08005618   Number         0  anon$$obj.o(Region$$Table)
+    SoftRTC_Sync                             0x08002957   Thumb Code    82  test.o(.text)
+    SoftRTC_Tick                             0x080029a9   Thumb Code   206  test.o(.text)
+    Dump_Display                             0x08002a77   Thumb Code    92  test.o(.text)
+    KEY_Init                                 0x08002ad3   Thumb Code    34  test.o(.text)
+    scant                                    0x08002af5   Thumb Code   868  test.o(.text)
+    c2d                                      0x08002e59   Thumb Code    54  test.o(.text)
+    atoi16                                   0x08002e8f   Thumb Code    32  test.o(.text)
+    GetWeather                               0x08002eaf   Thumb Code  2058  test.o(.text)
+    key                                      0x080036b9   Thumb Code   100  test.o(.text)
+    GetTime                                  0x0800371d   Thumb Code   558  test.o(.text)
+    jiemian                                  0x0800394b   Thumb Code   644  test.o(.text)
+    GetTime_ds1302                           0x08003bcf   Thumb Code   250  test.o(.text)
+    ESP8266_StaTcpClient_UnvarnishTest       0x08003cc9   Thumb Code   946  test.o(.text)
+    IIC_Start                                0x08004089   Thumb Code    44  oled.o(.text)
+    IIC_Stop                                 0x080040b5   Thumb Code    44  oled.o(.text)
+    Write_IIC_Byte                           0x080040e1   Thumb Code    98  oled.o(.text)
+    Write_IIC_Command                        0x08004143   Thumb Code    32  oled.o(.text)
+    Write_IIC_Data                           0x08004163   Thumb Code    32  oled.o(.text)
+    OLED_WR_Byte                             0x08004183   Thumb Code    64  oled.o(.text)
+    Delay_50ms                               0x080041c3   Thumb Code    22  oled.o(.text)
+    Delay_1ms                                0x080041d9   Thumb Code    26  oled.o(.text)
+    OLED_Set_Pos                             0x080041f3   Thumb Code    44  oled.o(.text)
+    OLED_Display_On                          0x0800421f   Thumb Code    28  oled.o(.text)
+    OLED_Display_Off                         0x0800423b   Thumb Code    28  oled.o(.text)
+    OLED_Clear                               0x08004257   Thumb Code    62  oled.o(.text)
+    OLED_On                                  0x08004295   Thumb Code    62  oled.o(.text)
+    OLED_ShowChar                            0x080042d3   Thumb Code   154  oled.o(.text)
+    oled_pow                                 0x0800436d   Thumb Code    22  oled.o(.text)
+    OLED_ShowNum                             0x08004383   Thumb Code   136  oled.o(.text)
+    OLED_ShowString                          0x0800440b   Thumb Code    58  oled.o(.text)
+    OLED_ShowCHinese                         0x08004445   Thumb Code   114  oled.o(.text)
+    OLED_Init                                0x080044b7   Thumb Code   274  oled.o(.text)
+    Key_GPIO_Config                          0x080045d1   Thumb Code    32  bsp_key.o(.text)
+    Key_Scan                                 0x080045f1   Thumb Code    40  bsp_key.o(.text)
+    Index_Static                             0x08004619   Thumb Code   134  bsp_key.o(.text)
+    WIFI_Config_Show                         0x0800469f   Thumb Code   224  bsp_key.o(.text)
+    BASIC_TIM_Init                           0x080047ed   Thumb Code    12  bsp_timbase.o(.text)
+    DS1302_Init                              0x080047f9   Thumb Code    60  ds1302.o(.text)
+    DS1302_Write_Byte                        0x08004835   Thumb Code   184  ds1302.o(.text)
+    DS1302_Read_Byte                         0x080048ed   Thumb Code   204  ds1302.o(.text)
+    DS1302_Write_Time                        0x080049b9   Thumb Code    98  ds1302.o(.text)
+    DS1302_Write_Time_8266                   0x08004a1b   Thumb Code    98  ds1302.o(.text)
+    DS1302_Read_Time                         0x08004a7d   Thumb Code    78  ds1302.o(.text)
+    DS1302_Get_Time                          0x08004acb   Thumb Code   146  ds1302.o(.text)
+    Init_LEDpin                              0x08004b71   Thumb Code    50  led.o(.text)
+    DHT11_IO_OUT                             0x08004ba9   Thumb Code    32  dht11.o(.text)
+    DHT11_IO_IN                              0x08004bc9   Thumb Code    32  dht11.o(.text)
+    DHT11_Rst                                0x08004be9   Thumb Code    36  dht11.o(.text)
+    DHT11_Check                              0x08004c0d   Thumb Code    78  dht11.o(.text)
+    DHT11_Read_Bit                           0x08004c5b   Thumb Code    76  dht11.o(.text)
+    DHT11_Read_Byte                          0x08004ca7   Thumb Code    30  dht11.o(.text)
+    DHT11_Read_Data                          0x08004cc5   Thumb Code    88  dht11.o(.text)
+    DHT11_Init                               0x08004d1d   Thumb Code    58  dht11.o(.text)
+    __aeabi_memset                           0x08004d65   Thumb Code    14  memseta.o(.text)
+    __aeabi_memset4                          0x08004d65   Thumb Code     0  memseta.o(.text)
+    __aeabi_memset8                          0x08004d65   Thumb Code     0  memseta.o(.text)
+    __aeabi_memclr                           0x08004d73   Thumb Code     4  memseta.o(.text)
+    __aeabi_memclr4                          0x08004d73   Thumb Code     0  memseta.o(.text)
+    __aeabi_memclr8                          0x08004d73   Thumb Code     0  memseta.o(.text)
+    _memset$wrapper                          0x08004d77   Thumb Code    18  memseta.o(.text)
+    strstr                                   0x08004d89   Thumb Code    36  strstr.o(.text)
+    strtok                                   0x08004dad   Thumb Code    62  strtok.o(.text)
+    __aeabi_uidiv                            0x08004df1   Thumb Code     0  uidiv.o(.text)
+    __aeabi_uidivmod                         0x08004df1   Thumb Code    44  uidiv.o(.text)
+    __scatterload                            0x08004e1d   Thumb Code    28  init.o(.text)
+    __scatterload_rt2                        0x08004e1d   Thumb Code     0  init.o(.text)
+    __decompress                             0x08004e41   Thumb Code     0  __dclz77c.o(.text)
+    __decompress2                            0x08004e41   Thumb Code    94  __dclz77c.o(.text)
+    __0printf$6                              0x08004ea1   Thumb Code    22  printf6.o(i.__0printf$6)
+    __1printf$6                              0x08004ea1   Thumb Code     0  printf6.o(i.__0printf$6)
+    __2printf                                0x08004ea1   Thumb Code     0  printf6.o(i.__0printf$6)
+    __0sprintf$6                             0x08004ec1   Thumb Code    34  printf6.o(i.__0sprintf$6)
+    __1sprintf$6                             0x08004ec1   Thumb Code     0  printf6.o(i.__0sprintf$6)
+    __2sprintf                               0x08004ec1   Thumb Code     0  printf6.o(i.__0sprintf$6)
+    __scatterload_copy                       0x08004ee9   Thumb Code    14  handlers.o(i.__scatterload_copy)
+    __scatterload_null                       0x08004ef7   Thumb Code     2  handlers.o(i.__scatterload_null)
+    __scatterload_zeroinit                   0x08004ef9   Thumb Code    14  handlers.o(i.__scatterload_zeroinit)
+    F6x8                                     0x08005254   Data         552  oled.o(.constdata)
+    F8X16                                    0x0800547c   Data        1520  oled.o(.constdata)
+    Region$$Table$$Base                      0x08005bbc   Number         0  anon$$obj.o(Region$$Table)
+    Region$$Table$$Limit                     0x08005bdc   Number         0  anon$$obj.o(Region$$Table)
     SystemCoreClock                          0x20000000   Data           4  system_stm32f10x.o(.data)
     AHBPrescTable                            0x20000004   Data          16  system_stm32f10x.o(.data)
     time_i                                   0x20000028   Data           4  stm32f10x_it.o(.data)
@@ -1013,20 +1030,20 @@ Image Symbol Table
     caiji                                    0x20000075   Data           1  test.o(.data)
     key_bit                                  0x20000076   Data           1  test.o(.data)
     moden                                    0x20000077   Data           1  test.o(.data)
-    set_s_numA_L                             0x20000078   Data           1  test.o(.data)
-    set_s_numA_H                             0x20000079   Data           1  test.o(.data)
-    set_w_numA_L                             0x2000007a   Data           1  test.o(.data)
-    set_w_numA_H                             0x2000007b   Data           1  test.o(.data)
-    Hzk                                      0x2000007c   Data        5056  oled.o(.data)
-    setTime                                  0x2000143c   Data           7  bsp_pcf8563.o(.data)
-    realTime                                 0x20001443   Data           7  bsp_pcf8563.o(.data)
-    readtime                                 0x2000144a   Data           3  bsp_pcf8563.o(.data)
-    time_buf                                 0x2000144d   Data           8  ds1302.o(.data)
-    __stdout                                 0x2000145c   Data           4  stdout.o(.data)
-    strEsp8266_Fram_Record                   0x20001460   Data        1026  bsp_esp8266.o(.bss)
-    cStr                                     0x20001862   Data        1500  test.o(.bss)
-    time1                                    0x20001e3e   Data          15  test.o(.bss)
-    __initial_sp                             0x20002250   Data           0  startup_stm32f10x_md.o(STACK)
+    set_s_numA_L                             0x20000084   Data           1  test.o(.data)
+    set_s_numA_H                             0x20000085   Data           1  test.o(.data)
+    set_w_numA_L                             0x20000086   Data           1  test.o(.data)
+    set_w_numA_H                             0x20000087   Data           1  test.o(.data)
+    Hzk                                      0x20000088   Data        5056  oled.o(.data)
+    setTime                                  0x20001448   Data           7  bsp_pcf8563.o(.data)
+    realTime                                 0x2000144f   Data           7  bsp_pcf8563.o(.data)
+    readtime                                 0x20001456   Data           3  bsp_pcf8563.o(.data)
+    time_buf                                 0x20001459   Data           8  ds1302.o(.data)
+    __stdout                                 0x20001468   Data           4  stdout.o(.data)
+    strEsp8266_Fram_Record                   0x2000146c   Data        1026  bsp_esp8266.o(.bss)
+    cStr                                     0x2000186e   Data        1500  test.o(.bss)
+    time1                                    0x20001e4a   Data          15  test.o(.bss)
+    __initial_sp                             0x20002260   Data           0  startup_stm32f10x_md.o(STACK)
 
 
 
@@ -1036,23 +1053,23 @@ Memory Map of the image
 
   Image Entry point : 0x080000ed
 
-  Load Region LR_IROM1 (Base: 0x08000000, Size: 0x00006a78, Max: 0x00010000, ABSOLUTE, COMPRESSED[0x00005df0])
+  Load Region LR_IROM1 (Base: 0x08000000, Size: 0x00007048, Max: 0x00010000, ABSOLUTE, COMPRESSED[0x000063bc])
 
-    Execution Region ER_IROM1 (Exec base: 0x08000000, Load base: 0x08000000, Size: 0x00005618, Max: 0x00010000, ABSOLUTE)
+    Execution Region ER_IROM1 (Exec base: 0x08000000, Load base: 0x08000000, Size: 0x00005bdc, Max: 0x00010000, ABSOLUTE)
 
     Exec Addr    Load Addr    Size         Type   Attr      Idx    E Section Name        Object
 
     0x08000000   0x08000000   0x000000ec   Data   RO            3    RESET               startup_stm32f10x_md.o
-    0x080000ec   0x080000ec   0x00000000   Code   RO          770  * .ARM.Collect$$$$00000000  mc_w.l(entry.o)
-    0x080000ec   0x080000ec   0x00000004   Code   RO         1044    .ARM.Collect$$$$00000001  mc_w.l(entry2.o)
-    0x080000f0   0x080000f0   0x00000004   Code   RO         1047    .ARM.Collect$$$$00000004  mc_w.l(entry5.o)
-    0x080000f4   0x080000f4   0x00000000   Code   RO         1049    .ARM.Collect$$$$00000008  mc_w.l(entry7b.o)
-    0x080000f4   0x080000f4   0x00000000   Code   RO         1051    .ARM.Collect$$$$0000000A  mc_w.l(entry8b.o)
-    0x080000f4   0x080000f4   0x00000008   Code   RO         1052    .ARM.Collect$$$$0000000B  mc_w.l(entry9a.o)
-    0x080000fc   0x080000fc   0x00000004   Code   RO         1059    .ARM.Collect$$$$0000000E  mc_w.l(entry12b.o)
-    0x08000100   0x08000100   0x00000000   Code   RO         1054    .ARM.Collect$$$$0000000F  mc_w.l(entry10a.o)
-    0x08000100   0x08000100   0x00000000   Code   RO         1056    .ARM.Collect$$$$00000011  mc_w.l(entry11a.o)
-    0x08000100   0x08000100   0x00000004   Code   RO         1045    .ARM.Collect$$$$00002712  mc_w.l(entry2.o)
+    0x080000ec   0x080000ec   0x00000000   Code   RO          759  * .ARM.Collect$$$$00000000  mc_w.l(entry.o)
+    0x080000ec   0x080000ec   0x00000004   Code   RO         1033    .ARM.Collect$$$$00000001  mc_w.l(entry2.o)
+    0x080000f0   0x080000f0   0x00000004   Code   RO         1036    .ARM.Collect$$$$00000004  mc_w.l(entry5.o)
+    0x080000f4   0x080000f4   0x00000000   Code   RO         1038    .ARM.Collect$$$$00000008  mc_w.l(entry7b.o)
+    0x080000f4   0x080000f4   0x00000000   Code   RO         1040    .ARM.Collect$$$$0000000A  mc_w.l(entry8b.o)
+    0x080000f4   0x080000f4   0x00000008   Code   RO         1041    .ARM.Collect$$$$0000000B  mc_w.l(entry9a.o)
+    0x080000fc   0x080000fc   0x00000004   Code   RO         1048    .ARM.Collect$$$$0000000E  mc_w.l(entry12b.o)
+    0x08000100   0x08000100   0x00000000   Code   RO         1043    .ARM.Collect$$$$0000000F  mc_w.l(entry10a.o)
+    0x08000100   0x08000100   0x00000000   Code   RO         1045    .ARM.Collect$$$$00000011  mc_w.l(entry11a.o)
+    0x08000100   0x08000100   0x00000004   Code   RO         1034    .ARM.Collect$$$$00002712  mc_w.l(entry2.o)
     0x08000104   0x08000104   0x00000024   Code   RO            4    .text               startup_stm32f10x_md.o
     0x08000128   0x08000128   0x000001e0   Code   RO           24    .text               system_stm32f10x.o
     0x08000308   0x08000308   0x000000dc   Code   RO           67    .text               misc.o
@@ -1063,58 +1080,59 @@ Memory Map of the image
     0x08001900   0x08001900   0x00000408   Code   RO          376    .text               stm32f10x_usart.o
     0x08001d08   0x08001d08   0x0000006c   Code   RO          403    .text               main.o
     0x08001d74   0x08001d74   0x000000e4   Code   RO          497    .text               stm32f10x_it.o
-    0x08001e58   0x08001e58   0x000000bc   Code   RO          546    .text               bsp_usart1.o
-    0x08001f14   0x08001f14   0x000000b4   Code   RO          561    .text               bsp_systick.o
-    0x08001fc8   0x08001fc8   0x000007cc   Code   RO          579    .text               bsp_esp8266.o
-    0x08002794   0x08002794   0x00000168   Code   RO          597    .text               common.o
-    0x080028fc   0x080028fc   0x000013c0   Code   RO          612    .text               test.o
-    0x08003cbc   0x08003cbc   0x00000548   Code   RO          636    .text               oled.o
-    0x08004204   0x08004204   0x000001b4   Code   RO          677    .text               bsp_key.o
-    0x080043b8   0x080043b8   0x00000074   Code   RO          695    .text               bsp_timbase.o
-    0x0800442c   0x0800442c   0x00000378   Code   RO          707    .text               ds1302.o
-    0x080047a4   0x080047a4   0x00000038   Code   RO          725    .text               led.o
-    0x080047dc   0x080047dc   0x000001bc   Code   RO          755    .text               dht11.o
-    0x08004998   0x08004998   0x00000024   Code   RO          773    .text               mc_w.l(memseta.o)
-    0x080049bc   0x080049bc   0x00000024   Code   RO          775    .text               mc_w.l(strstr.o)
-    0x080049e0   0x080049e0   0x00000044   Code   RO          777    .text               mc_w.l(strtok.o)
-    0x08004a24   0x08004a24   0x0000002c   Code   RO         1061    .text               mc_w.l(uidiv.o)
-    0x08004a50   0x08004a50   0x00000024   Code   RO         1076    .text               mc_w.l(init.o)
-    0x08004a74   0x08004a74   0x0000005e   Code   RO         1094    .text               mc_w.l(__dclz77c.o)
-    0x08004ad2   0x08004ad2   0x00000002   PAD
-    0x08004ad4   0x08004ad4   0x00000020   Code   RO          872    i.__0printf$3       mc_w.l(printf3.o)
-    0x08004af4   0x08004af4   0x00000028   Code   RO          874    i.__0sprintf$3      mc_w.l(printf3.o)
-    0x08004b1c   0x08004b1c   0x0000000e   Code   RO         1088    i.__scatterload_copy  mc_w.l(handlers.o)
-    0x08004b2a   0x08004b2a   0x00000002   Code   RO         1089    i.__scatterload_null  mc_w.l(handlers.o)
-    0x08004b2c   0x08004b2c   0x0000000e   Code   RO         1090    i.__scatterload_zeroinit  mc_w.l(handlers.o)
-    0x08004b3a   0x08004b3a   0x00000002   PAD
-    0x08004b3c   0x08004b3c   0x000001b8   Code   RO          879    i._printf_core      mc_w.l(printf3.o)
-    0x08004cf4   0x08004cf4   0x0000000a   Code   RO          881    i._sputc            mc_w.l(printf3.o)
-    0x08004cfe   0x08004cfe   0x00000818   Data   RO          637    .constdata          oled.o
-    0x08005516   0x08005516   0x00000002   PAD
-    0x08005518   0x08005518   0x000000dd   Data   RO          614    .conststring        test.o
-    0x080055f5   0x080055f5   0x00000003   PAD
-    0x080055f8   0x080055f8   0x00000020   Data   RO         1086    Region$$Table       anon$$obj.o
+    0x08001e58   0x08001e58   0x000000bc   Code   RO          518    .text               bsp_usart1.o
+    0x08001f14   0x08001f14   0x000000b4   Code   RO          533    .text               bsp_systick.o
+    0x08001fc8   0x08001fc8   0x000007cc   Code   RO          554    .text               bsp_esp8266.o
+    0x08002794   0x08002794   0x00000168   Code   RO          575    .text               common.o
+    0x080028fc   0x080028fc   0x0000178c   Code   RO          590    .text               test.o
+    0x08004088   0x08004088   0x00000548   Code   RO          615    .text               oled.o
+    0x080045d0   0x080045d0   0x000001b4   Code   RO          659    .text               bsp_key.o
+    0x08004784   0x08004784   0x00000074   Code   RO          677    .text               bsp_timbase.o
+    0x080047f8   0x080047f8   0x00000378   Code   RO          692    .text               ds1302.o
+    0x08004b70   0x08004b70   0x00000038   Code   RO          714    .text               led.o
+    0x08004ba8   0x08004ba8   0x000001bc   Code   RO          744    .text               dht11.o
+    0x08004d64   0x08004d64   0x00000024   Code   RO          762    .text               mc_w.l(memseta.o)
+    0x08004d88   0x08004d88   0x00000024   Code   RO          764    .text               mc_w.l(strstr.o)
+    0x08004dac   0x08004dac   0x00000044   Code   RO          766    .text               mc_w.l(strtok.o)
+    0x08004df0   0x08004df0   0x0000002c   Code   RO         1050    .text               mc_w.l(uidiv.o)
+    0x08004e1c   0x08004e1c   0x00000024   Code   RO         1065    .text               mc_w.l(init.o)
+    0x08004e40   0x08004e40   0x0000005e   Code   RO         1083    .text               mc_w.l(__dclz77c.o)
+    0x08004e9e   0x08004e9e   0x00000002   PAD
+    0x08004ea0   0x08004ea0   0x00000020   Code   RO          927    i.__0printf$6       mc_w.l(printf6.o)
+    0x08004ec0   0x08004ec0   0x00000028   Code   RO          929    i.__0sprintf$6      mc_w.l(printf6.o)
+    0x08004ee8   0x08004ee8   0x0000000e   Code   RO         1077    i.__scatterload_copy  mc_w.l(handlers.o)
+    0x08004ef6   0x08004ef6   0x00000002   Code   RO         1078    i.__scatterload_null  mc_w.l(handlers.o)
+    0x08004ef8   0x08004ef8   0x0000000e   Code   RO         1079    i.__scatterload_zeroinit  mc_w.l(handlers.o)
+    0x08004f06   0x08004f06   0x00000002   PAD
+    0x08004f08   0x08004f08   0x000002f0   Code   RO          934    i._printf_core      mc_w.l(printf6.o)
+    0x080051f8   0x080051f8   0x00000024   Code   RO          935    i._printf_post_padding  mc_w.l(printf6.o)
+    0x0800521c   0x0800521c   0x0000002e   Code   RO          936    i._printf_pre_padding  mc_w.l(printf6.o)
+    0x0800524a   0x0800524a   0x0000000a   Code   RO          938    i._sputc            mc_w.l(printf6.o)
+    0x08005254   0x08005254   0x00000818   Data   RO          616    .constdata          oled.o
+    0x08005a6c   0x08005a6c   0x0000014d   Data   RO          592    .conststring        test.o
+    0x08005bb9   0x08005bb9   0x00000003   PAD
+    0x08005bbc   0x08005bbc   0x00000020   Data   RO         1075    Region$$Table       anon$$obj.o
 
 
-    Execution Region RW_IRAM1 (Exec base: 0x20000000, Load base: 0x08005618, Size: 0x00002250, Max: 0x00005000, ABSOLUTE, COMPRESSED[0x000007d8])
+    Execution Region RW_IRAM1 (Exec base: 0x20000000, Load base: 0x08005bdc, Size: 0x00002260, Max: 0x00005000, ABSOLUTE, COMPRESSED[0x000007e0])
 
     Exec Addr    Load Addr    Size         Type   Attr      Idx    E Section Name        Object
 
     0x20000000   COMPRESSED   0x00000014   Data   RW           25    .data               system_stm32f10x.o
     0x20000014   COMPRESSED   0x00000014   Data   RW          306    .data               stm32f10x_rcc.o
     0x20000028   COMPRESSED   0x00000004   Data   RW          498    .data               stm32f10x_it.o
-    0x2000002c   COMPRESSED   0x00000004   Data   RW          562    .data               bsp_systick.o
-    0x20000030   COMPRESSED   0x0000004c   Data   RW          615    .data               test.o
-    0x2000007c   COMPRESSED   0x000013c0   Data   RW          638    .data               oled.o
-    0x2000143c   COMPRESSED   0x00000011   Data   RW          660    .data               bsp_pcf8563.o
-    0x2000144d   COMPRESSED   0x00000008   Data   RW          708    .data               ds1302.o
-    0x20001455   COMPRESSED   0x00000003   PAD
-    0x20001458   COMPRESSED   0x00000004   Data   RW          778    .data               mc_w.l(strtok.o)
-    0x2000145c   COMPRESSED   0x00000004   Data   RW         1060    .data               mc_w.l(stdout.o)
-    0x20001460        -       0x00000402   Zero   RW          580    .bss                bsp_esp8266.o
-    0x20001862        -       0x000005eb   Zero   RW          613    .bss                test.o
-    0x20001e4d   COMPRESSED   0x00000003   PAD
-    0x20001e50        -       0x00000400   Zero   RW            1    STACK               startup_stm32f10x_md.o
+    0x2000002c   COMPRESSED   0x00000004   Data   RW          534    .data               bsp_systick.o
+    0x20000030   COMPRESSED   0x00000058   Data   RW          593    .data               test.o
+    0x20000088   COMPRESSED   0x000013c0   Data   RW          617    .data               oled.o
+    0x20001448   COMPRESSED   0x00000011   Data   RW          642    .data               bsp_pcf8563.o
+    0x20001459   COMPRESSED   0x00000008   Data   RW          693    .data               ds1302.o
+    0x20001461   COMPRESSED   0x00000003   PAD
+    0x20001464   COMPRESSED   0x00000004   Data   RW          767    .data               mc_w.l(strtok.o)
+    0x20001468   COMPRESSED   0x00000004   Data   RW         1049    .data               mc_w.l(stdout.o)
+    0x2000146c        -       0x00000402   Zero   RW          555    .bss                bsp_esp8266.o
+    0x2000186e        -       0x000005eb   Zero   RW          591    .bss                test.o
+    0x20001e59   COMPRESSED   0x00000007   PAD
+    0x20001e60        -       0x00000400   Zero   RW            1    STACK               startup_stm32f10x_md.o
 
 
 ==============================================================================
@@ -1140,17 +1158,17 @@ Image component sizes
       1352         24       2072       5056          0       6280   oled.o
         36          8        236          0       1024        928   startup_stm32f10x_md.o
        860         38          0          0          0       5921   stm32f10x_gpio.o
-       228         30          0          4          0       2045   stm32f10x_it.o
+       228         30          0          4          0       2377   stm32f10x_it.o
        932         36          0         20          0       9192   stm32f10x_rcc.o
       3610         88          0          0          0      23036   stm32f10x_tim.o
       1032         22          0          0          0       8652   stm32f10x_usart.o
        480         38          0         20          0     249671   system_stm32f10x.o
-      5056        764        221         76       1515       6917   test.o
+      6028        936        333         88       1515       9035   test.o
 
     ----------------------------------------------------------------------
-     18580       1694       2566       5208       3568     569905   Object Totals
+     19552       1866       2676       5220       3572     572355   Object Totals
          0          0         32          0          0          0   (incl. Generated)
-         2          0          5          3          3          0   (incl. Padding)
+         2          0          3          3          7          0   (incl. Padding)
 
     ----------------------------------------------------------------------
 
@@ -1169,24 +1187,24 @@ Image component sizes
         30          0          0          0          0          0   handlers.o
         36          8          0          0          0         68   init.o
         36          0          0          0          0        108   memseta.o
-       522         20          0          0          0        336   printf3.o
+       916         20          0          0          0        504   printf6.o
          0          0          0          4          0          0   stdout.o
         36          0          0          0          0         80   strstr.o
         68          6          0          4          0         80   strtok.o
         44          0          0          0          0         80   uidiv.o
 
     ----------------------------------------------------------------------
-       894         42          0          8          0        752   Library Totals
+      1288         42          0          8          0        920   Library Totals
          4          0          0          0          0          0   (incl. Padding)
 
     ----------------------------------------------------------------------
 
       Code (inc. data)   RO Data    RW Data    ZI Data      Debug   Library Name
 
-       890         42          0          8          0        752   mc_w.l
+      1284         42          0          8          0        920   mc_w.l
 
     ----------------------------------------------------------------------
-       894         42          0          8          0        752   Library Totals
+      1288         42          0          8          0        920   Library Totals
 
     ----------------------------------------------------------------------
 
@@ -1195,15 +1213,15 @@ Image component sizes
 
       Code (inc. data)   RO Data    RW Data    ZI Data      Debug   
 
-     19474       1736       2566       5216       3568     569069   Grand Totals
-     19474       1736       2566       2008       3568     569069   ELF Image Totals (compressed)
-     19474       1736       2566       2008          0          0   ROM Totals
+     20840       1908       2676       5228       3572     571583   Grand Totals
+     20840       1908       2676       2016       3572     571583   ELF Image Totals (compressed)
+     20840       1908       2676       2016          0          0   ROM Totals
 
 ==============================================================================
 
-    Total RO  Size (Code + RO Data)                22040 (  21.52kB)
-    Total RW  Size (RW Data + ZI Data)              8784 (   8.58kB)
-    Total ROM Size (Code + RO Data + RW Data)      24048 (  23.48kB)
+    Total RO  Size (Code + RO Data)                23516 (  22.96kB)
+    Total RW  Size (RW Data + ZI Data)              8800 (   8.59kB)
+    Total ROM Size (Code + RO Data + RW Data)      25532 (  24.93kB)
 
 ==============================================================================
 

@@ -45,7 +45,7 @@ void DebugMon_Handler(void);
 void PendSV_Handler(void);
 void SysTick_Handler(void);
 
-extern uint32_t time_i;
+extern volatile uint32_t time_i;
 
 	 
 #ifdef __cplusplus
