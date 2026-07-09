@@ -375,19 +375,6 @@ void ESP8266_StaTcpClient_UnvarnishTest ( void )
 			}
 			// 使用软件RTC，完全绕过DS1302
 			SoftRTC_Tick();
-			// 定期刷新OLED：每10秒清屏重绘，每30秒彻底复位，防止接触不良导致显示错乱
-			{
-				static uint8_t s_oled_cnt = 0;
-				if (++s_oled_cnt >= 150) {		// 每30秒
-					s_oled_cnt = 0;
-					OLED_ReInit();
-					OLED_Clear();
-					Index_Static();
-				} else if (s_oled_cnt % 50 == 0) {	// 每10秒
-					OLED_Clear();
-					Index_Static();
-				}
-			}
 			nian = g_rtc_year;
 			yue = g_rtc_mon;
 			ri = g_rtc_day;
@@ -647,23 +634,25 @@ void GetWeather(void)
 	}
 		
 		
-	if (weather_flag == 0)	//??г????????????????
+	if (weather_flag == 0)	// 成功获取天气数据，解析JSON
 	{
-		p2=strtok(strEsp8266_Fram_Record .Data_RX_BUF,"_");
-		
-		p2=strtok(NULL,",");
-		
-		p2=strtok(NULL,",");
-		
-		p2=strtok(NULL,"d");	
-		p2=strtok(NULL,"\"");
-		
-		p2=strtok(NULL,"\"");
-		p2=strtok(NULL,"\"");
-		
-		printf ( "\r\n%s\r\n", p2 );
-
-		weather=atoi16(p2,10);
+		char *resp = strEsp8266_Fram_Record .Data_RX_BUF;
+		char *pc = strstr(resp, "\"code\":\"");
+		if (pc)
+		{
+			pc += 8;	// 跳过 "code":" 共8个字符
+			weather = 0;
+			while (*pc >= '0' && *pc <= '9')
+			{
+				weather = weather * 10 + (*pc - '0');
+				pc++;
+			}
+			printf("\r\n天气码: %d\r\n", weather);
+		}
+		else
+		{
+			printf("\r\n天气码解析失败\r\n");
+		}
 		
 		switch(weather)
 	{
