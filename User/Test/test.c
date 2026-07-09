@@ -36,7 +36,7 @@ u8 key_mode=0,key_mode2=0,xianshi_flag=0;
 u8 caiji=0,key_bit=0;
 u8 moden=0;
 
-//========== 软件RTC（绕过DS1302，用TIM2的10ms中断计时） ==========
+//========== ????RTC?????DS1302????TIM2??10ms?ж????? ==========
 static uint32_t g_rtc_last_tick = 0;
 static uint16_t g_rtc_year = 2026;
 static uint8_t g_rtc_mon = 1;
@@ -44,7 +44,7 @@ static uint8_t g_rtc_day = 1;
 static uint8_t g_rtc_hour = 0;
 static uint8_t g_rtc_min = 0;
 static uint8_t g_rtc_sec = 0;
-static uint8_t g_rtc_week = 0;	// 0=周日, 1=周一 ... 6=周六
+static uint8_t g_rtc_week = 0;	// 0=????, 1=??? ... 6=????
 
 static uint8_t is_leap_year(uint16_t year)
 {
@@ -58,7 +58,7 @@ static uint8_t days_in_month(uint16_t year, uint8_t month)
 	return days[month - 1];
 }
 
-// 从网络时间同步软件RTC
+// ????????????????RTC
 void SoftRTC_Sync(uint16_t year, uint8_t mon, uint8_t day,
                   uint8_t hour, uint8_t min, uint8_t sec, uint8_t week)
 {
@@ -70,16 +70,16 @@ void SoftRTC_Sync(uint16_t year, uint8_t mon, uint8_t day,
 	g_rtc_sec = sec;
 	g_rtc_week = week;
 	g_rtc_last_tick = time_i;
-	printf("SoftRTC同步: %04d-%02d-%02d %02d:%02d:%02d 星期%d\r\n",
+	printf("SoftRTC???: %04d-%02d-%02d %02d:%02d:%02d ????%d\r\n",
 		year, mon, day, hour, min, sec, week);
 }
 
-// 每次主循环调用，处理秒递增和进位
+// ?????????????????????????λ
 void SoftRTC_Tick(void)
 {
 	uint32_t now = time_i;
 	
-	while ((now - g_rtc_last_tick) >= 100) {	// 100个10ms = 1秒
+	while ((now - g_rtc_last_tick) >= 100) {	// 100??10ms = 1??
 		g_rtc_last_tick += 100;
 		g_rtc_sec++;
 		if (g_rtc_sec < 60) continue;
@@ -104,10 +104,10 @@ void SoftRTC_Tick(void)
 u8 set_s_numA_L=20,set_s_numA_H=90;
 u8 set_w_numA_L=10,set_w_numA_H=38;
 
-// 把OLED上显示的所有内容输出到串口
+// ??OLED????????????????????????
 void Dump_Display(void)
 {
-	printf("[屏幕] %04d-%02d-%02d %02d:%02d:%02d | 星期%d | 天气码:%d | 温度:%dC 湿度:%d%% | 阈值:温度[%d-%d] 湿度[%d-%d]\r\n",
+	printf("[???] %04d-%02d-%02d %02d:%02d:%02d | ????%d | ??????:%d | ???:%dC ???:%d%% | ???:???[%d-%d] ???[%d-%d]\r\n",
 		g_rtc_year, g_rtc_mon, g_rtc_day, g_rtc_hour, g_rtc_min, g_rtc_sec,
 		g_rtc_week, weather, temperature, humidity,
 		set_w_numA_L, set_w_numA_H, set_s_numA_L, set_s_numA_H);
@@ -123,7 +123,7 @@ void KEY_Init(void)
 	GPIO_InitTypeDef GPIO_InitStructure;
  	RCC_APB2PeriphClockCmd(RCC_APB2Periph_GPIOA,ENABLE);//???PORTA???
 	GPIO_InitStructure.GPIO_Pin  = GPIO_Pin_5|GPIO_Pin_6|GPIO_Pin_7|GPIO_Pin_8;//
-	GPIO_InitStructure.GPIO_Mode = GPIO_Mode_IPU; //???ó?????????
+	GPIO_InitStructure.GPIO_Mode = GPIO_Mode_IPU; //??????????????
  	GPIO_Init(GPIOA, &GPIO_InitStructure);//?????GPIOA0
 	
 }
@@ -283,7 +283,7 @@ void scant()
 		
 			
 }
-void key()  //?л??????
+void key()  //?????????
 {
 
 		if(!KEY3){
@@ -310,84 +310,84 @@ void key()  //?л??????
 	}	
 
 }	
-// ===== DS1302硬件诊断 =====
+// ===== DS1302?????? =====
 void DS1302_Diagnostic(void)
 {
 	u8 regs[8];
 	u8 sec1, sec2;
 	u8 old_val, test_val, restore_val;
 
-	printf("\r\n========== DS1302 硬件诊断 ==========\r\n");
+	printf("\r\n========== DS1302 ?????? ==========\r\n");
 
-	// 1. 读取所有寄存器（原始值）
-	printf("[1] 读取所有寄存器:\r\n");
-	regs[0] = DS1302_Read_Byte(ds1302_sec_add);		// 秒 (含CH位)
-	regs[1] = DS1302_Read_Byte(ds1302_min_add);		// 分
-	regs[2] = DS1302_Read_Byte(ds1302_hr_add);		// 时
-	regs[3] = DS1302_Read_Byte(ds1302_date_add);		// 日
-	regs[4] = DS1302_Read_Byte(ds1302_month_add);		// 月
-	regs[5] = DS1302_Read_Byte(ds1302_day_add);		// 周
-	regs[6] = DS1302_Read_Byte(ds1302_year_add);		// 年
-	regs[7] = DS1302_Read_Byte(ds1302_control_add);	// 控制寄存器(写保护)
-	printf("   秒=0x%02x 分=0x%02x 时=0x%02x 日=0x%02x 月=0x%02x 周=0x%02x 年=0x%02x 控制=0x%02x\r\n",
+	// 1. ??????м???????????
+	printf("[1] ??????м????:\r\n");
+	regs[0] = DS1302_Read_Byte(ds1302_sec_add);		// ?? (??CHλ)
+	regs[1] = DS1302_Read_Byte(ds1302_min_add);		// ??
+	regs[2] = DS1302_Read_Byte(ds1302_hr_add);		// ?
+	regs[3] = DS1302_Read_Byte(ds1302_date_add);		// ??
+	regs[4] = DS1302_Read_Byte(ds1302_month_add);		// ??
+	regs[5] = DS1302_Read_Byte(ds1302_day_add);		// ??
+	regs[6] = DS1302_Read_Byte(ds1302_year_add);		// ??
+	regs[7] = DS1302_Read_Byte(ds1302_control_add);	// ????????(д????)
+	printf("   ??=0x%02x ??=0x%02x ?=0x%02x ??=0x%02x ??=0x%02x ??=0x%02x ??=0x%02x ????=0x%02x\r\n",
 		regs[0], regs[1], regs[2], regs[3], regs[4], regs[5], regs[6], regs[7]);
 
-	// 2. 检查时钟暂停标志 (CH位 = 秒寄存器的bit7)
-	printf("[2] 时钟暂停标志(CH): ");
+	// 2. ???????????? (CHλ = ????????bit7)
+	printf("[2] ?????????(CH): ");
 	if (regs[0] & 0x80)
-		printf("已暂停(CH=1) ← 时钟没在走\r\n");
+		printf("?????(CH=1) ?? ????????\r\n");
 	else
-		printf("正常运行(CH=0) ?\r\n");
+		printf("????????(CH=0) ?\r\n");
 
-	// 3. 写入测试：关闭写保护 → 写入测试值 → 回读
-	printf("[3] 写入测试(年寄存器 0x%02x):\r\n", ds1302_year_add);
-	DS1302_Write_Byte(ds1302_control_add, 0x00);	// 关闭写保护
-	printf("   写保护已关闭 ?\r\n");
+	// 3. д?????????д???? ?? д?????? ?? ???
+	printf("[3] д?????(?????? 0x%02x):\r\n", ds1302_year_add);
+	DS1302_Write_Byte(ds1302_control_add, 0x00);	// ???д????
+	printf("   д???????? ?\r\n");
 
 	old_val = DS1302_Read_Byte(ds1302_year_add);
-	printf("   写入前年寄存器 = 0x%02x (BCD %02x)\r\n", old_val, old_val);
+	printf("   д????????? = 0x%02x (BCD %02x)\r\n", old_val, old_val);
 
-	DS1302_Write_Byte(ds1302_year_add, 0x99);		// 写入测试值 0x99
+	DS1302_Write_Byte(ds1302_year_add, 0x99);		// д?????? 0x99
 	test_val = DS1302_Read_Byte(ds1302_year_add);
-	printf("   写入0x99后回读 = 0x%02x", test_val);
+	printf("   д??0x99???? = 0x%02x", test_val);
 	if (test_val == 0x99)
-		printf(" → 写入成功 ?\r\n");
+		printf(" ?? д???? ?\r\n");
 	else
-		printf(" → 写入失败 ? (值不匹配)\r\n");
+		printf(" ?? д????? ? (??????)\r\n");
 
-	DS1302_Write_Byte(ds1302_year_add, old_val);	// 恢复原值
+	DS1302_Write_Byte(ds1302_year_add, old_val);	// ?????
 	restore_val = DS1302_Read_Byte(ds1302_year_add);
-	printf("   恢复原值0x%02x后回读 = 0x%02x", old_val, restore_val);
+	printf("   ?????0x%02x???? = 0x%02x", old_val, restore_val);
 	if (restore_val == old_val)
-		printf(" → 恢复成功 ?\r\n");
+		printf(" ?? ?????? ?\r\n");
 	else
-		printf(" → 恢复失败 ?\r\n");
+		printf(" ?? ?????? ?\r\n");
 
-	DS1302_Write_Byte(ds1302_control_add, 0x80);	// 重新打开写保护
+	DS1302_Write_Byte(ds1302_control_add, 0x80);	// ?????д????
 
-	// 4. 检查秒是否在走（读两次，间隔1秒）
-	printf("[4] 秒钟运行检测:\r\n");
+	// 4. ??????????????????Σ????1??
+	printf("[4] ???????м??:\r\n");
 	sec1 = DS1302_Read_Byte(ds1302_sec_add) & 0x7f;
-	printf("   第1次读秒 = 0x%02x (BCD %02d)\r\n", sec1, (sec1>>4)*10 + (sec1&0x0f));
+	printf("   ??1?ζ??? = 0x%02x (BCD %02d)\r\n", sec1, (sec1>>4)*10 + (sec1&0x0f));
 	Delay_ms(1000);
 	sec2 = DS1302_Read_Byte(ds1302_sec_add) & 0x7f;
-	printf("   第2次读秒 = 0x%02x (BCD %02d)\r\n", sec2, (sec2>>4)*10 + (sec2&0x0f));
+	printf("   ??2?ζ??? = 0x%02x (BCD %02d)\r\n", sec2, (sec2>>4)*10 + (sec2&0x0f));
 	if (sec1 != sec2)
-		printf("   秒数变化了 → 时钟在走 ?\r\n");
+		printf("   ?????仯?? ?? ??????? ?\r\n");
 	else
-		printf("   秒数没变 → 时钟停了 ?\r\n");
+		printf("   ??????? ?? ?????? ?\r\n");
 
-	printf("========== DS1302 诊断结束 ==========\r\n\r\n");
+	printf("========== DS1302 ?????? ==========\r\n\r\n");
 }
 
 void jiemian()
 {
 	uint8_t join_retry = 0;
 
-	// DS1302硬件诊断：开机先跑一遍，看芯片到底好没好
+	// DS1302?????????????????飬??о?????????
 	DS1302_Diagnostic();
 
-	// 先读DS1302的时间作为初始值，WiFi连上后再用网络时间校准
+	// ???DS1302??????????????WiFi????????????????У?
 	DS1302_Get_Time(time1);
 	{
 		uint16_t y = 2000 + time1[2]*10 + time1[3];
@@ -398,10 +398,10 @@ void jiemian()
 		uint8_t s  = time1[13]*10 + time1[14];
 		uint8_t w  = time1[8];
 		SoftRTC_Sync(y, mo, d, h, mi, s, w);
-		printf("DS1302初始时间: %04d-%02d-%02d %02d:%02d:%02d\r\n", y, mo, d, h, mi, s);
+		printf("DS1302??????: %04d-%02d-%02d %02d:%02d:%02d\r\n", y, mo, d, h, mi, s);
 	}
 
-  printf ( "\r\n连接 ESP8266 ......\r\n" );
+  printf ( "\r\n???? ESP8266 ......\r\n" );
 	macESP8266_CH_ENABLE();	
 	ESP8266_AT_Test ();
 	ESP8266_Net_Mode_Choose ( STA );
@@ -412,20 +412,20 @@ void jiemian()
 	ESP8266_Enable_MultipleId ( DISABLE );
 	if (join_retry >= 3)
 	{
-		printf ( "\r\nWiFi连接失败\r\n" );
+		printf ( "\r\nWiFi???????\r\n" );
 		OLED_ShowCHinese(0,6,54);
 		OLED_ShowCHinese(16,6,55);
 		OLED_ShowCHinese(32,6,56);
 		OLED_ShowCHinese(48,6,57);
 	}
 	else
-	printf ( "\r\nESP8266连接成功\r\n" );
+	printf ( "\r\nESP8266??????\r\n" );
 	OLED_Clear();
 	Index_Static();
 	if (join_retry < 3)
 	{
-		GetTime();	// 先同步时间，再获取天气，避免时间落后
-		{	// 从网络时间同步软件RTC（setTime是BCD格式）
+		GetTime();	// ????????????????????????????
+		{	// ????????????????RTC??setTime??BCD?????
 			uint16_t syear = 2000 + ((setTime[0] >> 4) * 10 + (setTime[0] & 0x0F));
 			uint8_t smon   = ((setTime[1] >> 4) * 10 + (setTime[1] & 0x0F));
 			uint8_t sday   = ((setTime[2] >> 4) * 10 + (setTime[2] & 0x0F));
@@ -434,7 +434,7 @@ void jiemian()
 			uint8_t ssec   = ((setTime[5] >> 4) * 10 + (setTime[5] & 0x0F));
 			SoftRTC_Sync(syear, smon, sday, shour, smin, ssec, setTime[6]);
 		}
-		DS1302_Write_Time_8266();	// 同时写入DS1302作为备份
+		DS1302_Write_Time_8266();	// ??д??DS1302???????
 	}
 	GetWeather();
 	LED1 = 1;
@@ -449,8 +449,8 @@ void ESP8266_StaTcpClient_UnvarnishTest ( void )
 	   if(moden==0){	
 			if(Key_Scan(macKEY2_GPIO_PORT,macKEY2_GPIO_PIN) == KEY_ON)
 			{ 
-				GetTime();	// 先同步时间
-				{	// 重新同步软件RTC
+				GetTime();	// ????????
+				{	// ???????????RTC
 					uint16_t syear = 2000 + ((setTime[0] >> 4) * 10 + (setTime[0] & 0x0F));
 					uint8_t smon   = ((setTime[1] >> 4) * 10 + (setTime[1] & 0x0F));
 					uint8_t sday   = ((setTime[2] >> 4) * 10 + (setTime[2] & 0x0F));
@@ -459,10 +459,10 @@ void ESP8266_StaTcpClient_UnvarnishTest ( void )
 					uint8_t ssec   = ((setTime[5] >> 4) * 10 + (setTime[5] & 0x0F));
 					SoftRTC_Sync(syear, smon, sday, shour, smin, ssec, setTime[6]);
 				}
-				DS1302_Write_Time_8266();	// 同步到DS1302备份
+				DS1302_Write_Time_8266();	// ?????DS1302????
 				GetWeather();
 			}
-			// 使用软件RTC，完全绕过DS1302
+			// ???????RTC????????DS1302
 			SoftRTC_Tick();
 			nian = g_rtc_year;
 			yue = g_rtc_mon;
@@ -471,7 +471,7 @@ void ESP8266_StaTcpClient_UnvarnishTest ( void )
 			fen = g_rtc_min;
 			miao = g_rtc_sec;	
 			GetTime_ds1302();		
-			printf("显示: %04d-%02d-%02d %02d:%02d:%02d\r\n", nian,yue,ri,shi,fen,miao);
+			printf("???: %04d-%02d-%02d %02d:%02d:%02d\r\n", nian,yue,ri,shi,fen,miao);
 			Dump_Display();
 			OLED_ShowNum(5,0,nian/100,2,16);
 			OLED_ShowNum(21,0,nian%100,2,16);
@@ -620,7 +620,7 @@ void GetTime(void)
 			break;
 		}
 	}
-	if (time_flag == 0)	//??г??????????????
+	if (time_flag == 0)	//??????????????????
 	{
 		char *resp = strEsp8266_Fram_Record .Data_RX_BUF;
 		char *pdt, *pw;
@@ -632,7 +632,7 @@ void GetTime(void)
 		{
 			pdt += 14;	// ???? "datetime_1":" ??14?????
 			
-			// ????????λ???? "26" -> BCD 0x26
+			// ?????????????? "26" -> BCD 0x26
 			tmp[0] = pdt[2]; tmp[1] = pdt[3]; tmp[2] = 0;
 			setTime[0] = atoi16(tmp, 16);
 			
@@ -660,9 +660,9 @@ void GetTime(void)
 		pw = strstr(resp, "\"week_1\":\"");
 		if (pw)
 		{
-			pw += 10;	// 跳过 "week_1":" 共10个字符
+			pw += 10;	// ???? "week_1":" ??10?????
 			w = pw[0] - '0';
-			if (w >= 7) w = 0;	// DS1302: 0=周日
+			if (w >= 7) w = 0;	// DS1302: 0=????
 			setTime[6] = w;
 		}
 	}
@@ -707,7 +707,7 @@ void GetWeather(void)
 	weather_flag=1;
 	while(weather_flag)
 	{
-		sprintf ( cStr,"GET https://api.seniverse.com/v3/weather/now.json?key=S7eUt5NTJNBL6Dupq&location=shenzhen&language=zh-Hans&unit=c\n" );
+		sprintf ( cStr,"GET https://api.seniverse.com/v3/weather/now.json?key=S1k56QqjcwA6xIx9A&location=guangzhou&language=zh-Hans&unit=c\n" );
 		ESP8266_SendString ( ENABLE, cStr, 0, Single_ID_0 );               //????????
 		Delay_ms ( 200 );
 		printf ( "\r\n%s\r\n", strEsp8266_Fram_Record .Data_RX_BUF );
@@ -723,24 +723,24 @@ void GetWeather(void)
 	}
 		
 		
-	if (weather_flag == 0)	// 成功获取天气数据，解析JSON
+	if (weather_flag == 0)	// ???????????????????JSON
 	{
 		char *resp = strEsp8266_Fram_Record .Data_RX_BUF;
 		char *pc = strstr(resp, "\"code\":\"");
 		if (pc)
 		{
-			pc += 8;	// 跳过 "code":" 共8个字符
+			pc += 8;	// ???? "code":" ??8?????
 			weather = 0;
 			while (*pc >= '0' && *pc <= '9')
 			{
 				weather = weather * 10 + (*pc - '0');
 				pc++;
 			}
-			printf("\r\n天气码: %d\r\n", weather);
+			printf("\r\n??????: %d\r\n", weather);
 		}
 		else
 		{
-			printf("\r\n天气码解析失败\r\n");
+			printf("\r\n????????????\r\n");
 		}
 		
 		switch(weather)
@@ -836,7 +836,7 @@ void GetWeather(void)
 						//OLED_ShowCHinese(66,4,32);//??	
 						
 		break;
-		case 13:OLED_ShowCHinese(2,4,33);//С
+		case 13:OLED_ShowCHinese(2,4,33);//??
 						OLED_ShowCHinese(18,4,29);//??
 						OLED_ShowCHinese(34,4,23);//
 						//OLED_ShowCHinese(50,4,23);//
@@ -899,7 +899,7 @@ void GetWeather(void)
 						//OLED_ShowCHinese(66,4,23);//
 						
 		break;
-		case 22:OLED_ShowCHinese(2,4,33);//С
+		case 22:OLED_ShowCHinese(2,4,33);//??
 						OLED_ShowCHinese(18,4,39);//?	
 						OLED_ShowCHinese(34,4,23);//
 						//OLED_ShowCHinese(50,4,23);//
@@ -1018,7 +1018,7 @@ void GetWeather(void)
 						//OLED_ShowCHinese(66,4,23);//
 						
 		break;
-		default:OLED_ShowCHinese(2,4,54);//δ
+		default:OLED_ShowCHinese(2,4,54);//??
 						OLED_ShowCHinese(18,4,55);//?
 						OLED_ShowCHinese(34,4,23);//
 						//OLED_ShowCHinese(50,4,23);//

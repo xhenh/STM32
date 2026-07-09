@@ -50,8 +50,7 @@ void Index_Static(void)
 		OLED_ShowCHinese(114,0,2);		//日
 	
 //OLED第二行
-		OLED_ShowCHinese(0,2,74);			//修改地方名
-		OLED_ShowCHinese(16,2,75);		
+		OLED_ShowString(0,2,"GZ",16);			//显示广州缩写		
 	//  OLED_ShowCHinese(32,2,76);			
 	//	OLED_ShowCHinese(64,2,14);		//℃
    
