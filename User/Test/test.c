@@ -310,11 +310,98 @@ void key()  //?л??????
 	}	
 
 }	
+// ===== DS1302硬件诊断 =====
+void DS1302_Diagnostic(void)
+{
+	u8 regs[8];
+	u8 sec1, sec2;
+	u8 old_val, test_val, restore_val;
+
+	printf("\r\n========== DS1302 硬件诊断 ==========\r\n");
+
+	// 1. 读取所有寄存器（原始值）
+	printf("[1] 读取所有寄存器:\r\n");
+	regs[0] = DS1302_Read_Byte(ds1302_sec_add);		// 秒 (含CH位)
+	regs[1] = DS1302_Read_Byte(ds1302_min_add);		// 分
+	regs[2] = DS1302_Read_Byte(ds1302_hr_add);		// 时
+	regs[3] = DS1302_Read_Byte(ds1302_date_add);		// 日
+	regs[4] = DS1302_Read_Byte(ds1302_month_add);		// 月
+	regs[5] = DS1302_Read_Byte(ds1302_day_add);		// 周
+	regs[6] = DS1302_Read_Byte(ds1302_year_add);		// 年
+	regs[7] = DS1302_Read_Byte(ds1302_control_add);	// 控制寄存器(写保护)
+	printf("   秒=0x%02x 分=0x%02x 时=0x%02x 日=0x%02x 月=0x%02x 周=0x%02x 年=0x%02x 控制=0x%02x\r\n",
+		regs[0], regs[1], regs[2], regs[3], regs[4], regs[5], regs[6], regs[7]);
+
+	// 2. 检查时钟暂停标志 (CH位 = 秒寄存器的bit7)
+	printf("[2] 时钟暂停标志(CH): ");
+	if (regs[0] & 0x80)
+		printf("已暂停(CH=1) ← 时钟没在走\r\n");
+	else
+		printf("正常运行(CH=0) ?\r\n");
+
+	// 3. 写入测试：关闭写保护 → 写入测试值 → 回读
+	printf("[3] 写入测试(年寄存器 0x%02x):\r\n", ds1302_year_add);
+	DS1302_Write_Byte(ds1302_control_add, 0x00);	// 关闭写保护
+	printf("   写保护已关闭 ?\r\n");
+
+	old_val = DS1302_Read_Byte(ds1302_year_add);
+	printf("   写入前年寄存器 = 0x%02x (BCD %02x)\r\n", old_val, old_val);
+
+	DS1302_Write_Byte(ds1302_year_add, 0x99);		// 写入测试值 0x99
+	test_val = DS1302_Read_Byte(ds1302_year_add);
+	printf("   写入0x99后回读 = 0x%02x", test_val);
+	if (test_val == 0x99)
+		printf(" → 写入成功 ?\r\n");
+	else
+		printf(" → 写入失败 ? (值不匹配)\r\n");
+
+	DS1302_Write_Byte(ds1302_year_add, old_val);	// 恢复原值
+	restore_val = DS1302_Read_Byte(ds1302_year_add);
+	printf("   恢复原值0x%02x后回读 = 0x%02x", old_val, restore_val);
+	if (restore_val == old_val)
+		printf(" → 恢复成功 ?\r\n");
+	else
+		printf(" → 恢复失败 ?\r\n");
+
+	DS1302_Write_Byte(ds1302_control_add, 0x80);	// 重新打开写保护
+
+	// 4. 检查秒是否在走（读两次，间隔1秒）
+	printf("[4] 秒钟运行检测:\r\n");
+	sec1 = DS1302_Read_Byte(ds1302_sec_add) & 0x7f;
+	printf("   第1次读秒 = 0x%02x (BCD %02d)\r\n", sec1, (sec1>>4)*10 + (sec1&0x0f));
+	Delay_ms(1000);
+	sec2 = DS1302_Read_Byte(ds1302_sec_add) & 0x7f;
+	printf("   第2次读秒 = 0x%02x (BCD %02d)\r\n", sec2, (sec2>>4)*10 + (sec2&0x0f));
+	if (sec1 != sec2)
+		printf("   秒数变化了 → 时钟在走 ?\r\n");
+	else
+		printf("   秒数没变 → 时钟停了 ?\r\n");
+
+	printf("========== DS1302 诊断结束 ==========\r\n\r\n");
+}
+
 void jiemian()
 {
 	uint8_t join_retry = 0;
-	
-  printf ( "\r\n???????? ESP8266 ......\r\n" );
+
+	// DS1302硬件诊断：开机先跑一遍，看芯片到底好没好
+	DS1302_Diagnostic();
+
+	// 先读DS1302的时间作为初始值，WiFi连上后再用网络时间校准
+	DS1302_Get_Time(time1);
+	{
+		uint16_t y = 2000 + time1[2]*10 + time1[3];
+		uint8_t mo = time1[4]*10 + time1[5];
+		uint8_t d  = time1[6]*10 + time1[7];
+		uint8_t h  = time1[9]*10 + time1[10];
+		uint8_t mi = time1[11]*10 + time1[12];
+		uint8_t s  = time1[13]*10 + time1[14];
+		uint8_t w  = time1[8];
+		SoftRTC_Sync(y, mo, d, h, mi, s, w);
+		printf("DS1302初始时间: %04d-%02d-%02d %02d:%02d:%02d\r\n", y, mo, d, h, mi, s);
+	}
+
+  printf ( "\r\n连接 ESP8266 ......\r\n" );
 	macESP8266_CH_ENABLE();	
 	ESP8266_AT_Test ();
 	ESP8266_Net_Mode_Choose ( STA );
@@ -335,10 +422,9 @@ void jiemian()
 	printf ( "\r\nESP8266连接成功\r\n" );
 	OLED_Clear();
 	Index_Static();
-	GetWeather();
 	if (join_retry < 3)
 	{
-		GetTime();
+		GetTime();	// 先同步时间，再获取天气，避免时间落后
 		{	// 从网络时间同步软件RTC（setTime是BCD格式）
 			uint16_t syear = 2000 + ((setTime[0] >> 4) * 10 + (setTime[0] & 0x0F));
 			uint8_t smon   = ((setTime[1] >> 4) * 10 + (setTime[1] & 0x0F));
@@ -348,7 +434,9 @@ void jiemian()
 			uint8_t ssec   = ((setTime[5] >> 4) * 10 + (setTime[5] & 0x0F));
 			SoftRTC_Sync(syear, smon, sday, shour, smin, ssec, setTime[6]);
 		}
+		DS1302_Write_Time_8266();	// 同时写入DS1302作为备份
 	}
+	GetWeather();
 	LED1 = 1;
 }
 void ESP8266_StaTcpClient_UnvarnishTest ( void )
@@ -361,8 +449,7 @@ void ESP8266_StaTcpClient_UnvarnishTest ( void )
 	   if(moden==0){	
 			if(Key_Scan(macKEY2_GPIO_PORT,macKEY2_GPIO_PIN) == KEY_ON)
 			{ 
-				GetWeather();
-				GetTime();
+				GetTime();	// 先同步时间
 				{	// 重新同步软件RTC
 					uint16_t syear = 2000 + ((setTime[0] >> 4) * 10 + (setTime[0] & 0x0F));
 					uint8_t smon   = ((setTime[1] >> 4) * 10 + (setTime[1] & 0x0F));
@@ -372,6 +459,8 @@ void ESP8266_StaTcpClient_UnvarnishTest ( void )
 					uint8_t ssec   = ((setTime[5] >> 4) * 10 + (setTime[5] & 0x0F));
 					SoftRTC_Sync(syear, smon, sday, shour, smin, ssec, setTime[6]);
 				}
+				DS1302_Write_Time_8266();	// 同步到DS1302备份
+				GetWeather();
 			}
 			// 使用软件RTC，完全绕过DS1302
 			SoftRTC_Tick();
