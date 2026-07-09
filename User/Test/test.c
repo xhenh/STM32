@@ -375,6 +375,19 @@ void ESP8266_StaTcpClient_UnvarnishTest ( void )
 			}
 			// 使用软件RTC，完全绕过DS1302
 			SoftRTC_Tick();
+			// 定期刷新OLED：每10秒清屏重绘，每30秒彻底复位，防止接触不良导致显示错乱
+			{
+				static uint8_t s_oled_cnt = 0;
+				if (++s_oled_cnt >= 150) {		// 每30秒
+					s_oled_cnt = 0;
+					OLED_ReInit();
+					OLED_Clear();
+					Index_Static();
+				} else if (s_oled_cnt % 50 == 0) {	// 每10秒
+					OLED_Clear();
+					Index_Static();
+				}
+			}
 			nian = g_rtc_year;
 			yue = g_rtc_mon;
 			ri = g_rtc_day;

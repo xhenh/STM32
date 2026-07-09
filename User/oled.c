@@ -20,10 +20,14 @@
 **********************************************/
 void IIC_Start(void)
 {
+	unsigned char d;
 
 	OLED_SCLK_Set() ;
+	for(d=0;d<8;d++);
 	OLED_SDIN_Set();
+	for(d=0;d<8;d++);
 	OLED_SDIN_Clr();
+	for(d=0;d<8;d++);
 	OLED_SCLK_Clr();
 }
 
@@ -32,10 +36,14 @@ void IIC_Start(void)
 **********************************************/
 void IIC_Stop(void)
 {
+	unsigned char d;
 
 	OLED_SCLK_Clr();
+	for(d=0;d<8;d++);
 	OLED_SDIN_Clr();
+	for(d=0;d<8;d++);
 	OLED_SDIN_Set();
+	for(d=0;d<8;d++);
 	OLED_SCLK_Set() ;
 }
 /**********************************************
@@ -45,22 +53,24 @@ void IIC_Stop(void)
 
 void Write_IIC_Byte(unsigned char IIC_Byte)
 {
-	unsigned char i;
-	unsigned char m,da;
+	unsigned char i, m, da, d;
 	da=IIC_Byte;
 	for(i=0;i<8;i++)		
 	{
 			m=da;
 			OLED_SCLK_Clr();
+		for(d=0;d<8;d++);	// 小延迟，提高抗干扰
 		m=m&0x80;
 		if(m==0x80)
 		{OLED_SDIN_Set();}
 		else OLED_SDIN_Clr();
 			da=da<<1;
 		OLED_SCLK_Set();
+		for(d=0;d<8;d++);	// 小延迟，提高抗干扰
 		}
 
 	OLED_SCLK_Clr();
+	for(d=0;d<8;d++);
 	OLED_SCLK_Set() ;
 }
 /**********************************************
@@ -295,4 +305,16 @@ void OLED_Init(void)
 	OLED_WR_Byte(0xa6,OLED_CMD);// Disable Inverse Display On (0xa6/a7) 
 	OLED_WR_Byte(0xaf,OLED_CMD);//--turn on oled panel
 
+}
+
+// 重新初始化OLED关键寄存器，防止显示偏移
+void OLED_ReInit(void)
+{
+	OLED_WR_Byte(0xae,OLED_CMD);	// display off
+	OLED_WR_Byte(0x40,OLED_CMD);	// set display start line to 0
+	OLED_WR_Byte(0x81,OLED_CMD);	// set contrast
+	OLED_WR_Byte(0xcf,OLED_CMD);
+	OLED_WR_Byte(0xa1,OLED_CMD);	// set segment re-map
+	OLED_WR_Byte(0xc8,OLED_CMD);	// set COM scan direction
+	OLED_WR_Byte(0xaf,OLED_CMD);	// display on
 }  
