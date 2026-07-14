@@ -3,7 +3,7 @@
 ..\..\output\dht11.o: ..\..\User\sys.h
 ..\..\output\dht11.o: ..\..\Libraries\CMSIS\stm32f10x.h
 ..\..\output\dht11.o: ..\..\Libraries\CMSIS\core_cm3.h
-..\..\output\dht11.o: D:\Keil_v5\ARM\ARMCC\Bin\..\include\stdint.h
+..\..\output\dht11.o: C:\Keil_v5\ARM\ARMCC\Bin\..\include\stdint.h
 ..\..\output\dht11.o: ..\..\Libraries\CMSIS\system_stm32f10x.h
 ..\..\output\dht11.o: ..\..\User\stm32f10x_conf.h
 ..\..\output\dht11.o: ..\..\Libraries\FWlib\inc\stm32f10x_gpio.h

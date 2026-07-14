@@ -2,7 +2,7 @@
 ..\..\output\bsp_timbase.o: ..\..\User\bsp_TiMbase.h
 ..\..\output\bsp_timbase.o: ..\..\Libraries\CMSIS\stm32f10x.h
 ..\..\output\bsp_timbase.o: ..\..\Libraries\CMSIS\core_cm3.h
-..\..\output\bsp_timbase.o: D:\Keil_v5\ARM\ARMCC\Bin\..\include\stdint.h
+..\..\output\bsp_timbase.o: C:\Keil_v5\ARM\ARMCC\Bin\..\include\stdint.h
 ..\..\output\bsp_timbase.o: ..\..\Libraries\CMSIS\system_stm32f10x.h
 ..\..\output\bsp_timbase.o: ..\..\User\stm32f10x_conf.h
 ..\..\output\bsp_timbase.o: ..\..\Libraries\FWlib\inc\stm32f10x_gpio.h
