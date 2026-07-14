@@ -380,15 +380,14 @@ void DS1302_Diagnostic(void)
 	printf("========== DS1302 ?????? ==========\r\n\r\n");
 }
 
+// ?????????????
+// 0=????, 1=WiFi???, 2=WiFi?,??GET???, 3=GET???,??GET???, 4=?????
+static uint8_t g_net_state = 0;
+
 void jiemian()
 {
-	uint8_t join_retry = 0;
-
-	// DS1302???????????????????????????????
+	// ========== DS1302???? ==========
 	DS1302_Diagnostic();
-
-	// ???DS1302???,WiFi?????????????
-	// ??????????0x89-->0x27(2027?),????????
 	DS1302_Write_Byte(ds1302_control_add, 0x00);
 	DS1302_Write_Byte(ds1302_year_add, 0x27);
 	DS1302_Write_Byte(ds1302_control_add, 0x80);
@@ -405,52 +404,74 @@ void jiemian()
 		printf("DS1302??????: %04d-%02d-%02d %02d:%02d:%02d\r\n", y, mo, d, h, mi, s);
 	}
 
-  printf ( "\r\n???? ESP8266 ......\r\n" );
+	// ========== ?????????,?????? ==========
+	OLED_Clear();
+	Index_Static();
+	printf("\r\n??DS1302??????,??????WiFi......\r\n");
+
+	// ========== ????WiFi(??????,????????) ==========
 	macESP8266_CH_ENABLE();	
 	ESP8266_AT_Test ();
 	ESP8266_Net_Mode_Choose ( STA );
-	while ( ! ESP8266_JoinAP ( macUser_ESP8266_ApSsid, macUser_ESP8266_ApPwd ) )
+	if (ESP8266_JoinAP(macUser_ESP8266_ApSsid, macUser_ESP8266_ApPwd))
 	{
-		if (++join_retry >= 3) break;
-	}
-	ESP8266_Enable_MultipleId ( DISABLE );
-	if (join_retry >= 3)
-	{
-		printf ( "\r\nWiFi???????\r\n" );
-		OLED_ShowCHinese(0,6,54);
-		OLED_ShowCHinese(16,6,55);
-		OLED_ShowCHinese(32,6,56);
-		OLED_ShowCHinese(48,6,57);
+		ESP8266_Enable_MultipleId(DISABLE);
+		g_net_state = 2;	// WiFi?,???????
+		printf("\r\nESP8266??????\r\n");
 	}
 	else
-	printf ( "\r\nESP8266??????\r\n" );
-	OLED_Clear();
-	Index_Static();
-	if (join_retry < 3)
 	{
-		GetTime();	// ????????????????????????????
-		{	// ????????????????RTC??setTime??BCD?????
-			uint16_t syear = 2000 + ((setTime[0] >> 4) * 10 + (setTime[0] & 0x0F));
-			uint8_t smon   = ((setTime[1] >> 4) * 10 + (setTime[1] & 0x0F));
-			uint8_t sday   = ((setTime[2] >> 4) * 10 + (setTime[2] & 0x0F));
-			uint8_t shour  = ((setTime[3] >> 4) * 10 + (setTime[3] & 0x0F));
-			uint8_t smin   = ((setTime[4] >> 4) * 10 + (setTime[4] & 0x0F));
-			uint8_t ssec   = ((setTime[5] >> 4) * 10 + (setTime[5] & 0x0F));
-			SoftRTC_Sync(syear, smon, sday, shour, smin, ssec, setTime[6]);
-		}
-		DS1302_Write_Time_8266();	// ??????DS1302???????
+		g_net_state = 1;	// WiFi??,???????
+		printf("\r\nWiFi??????,??????????\r\n");
 	}
-	GetWeather();
 	LED1 = 1;
 }
 void ESP8266_StaTcpClient_UnvarnishTest ( void )
 {		
+	uint32_t net_retry_tick = 0;
 
 	jiemian();
 	while (1)
 	{					
-		  key();
-	   if(moden==0){	
+		key();
+		if(moden==0){	
+			// ===== ?????????? =====
+			if (g_net_state == 1 && (time_i - net_retry_tick) >= 500)	// ??5????WiFi
+			{
+				net_retry_tick = time_i;
+				printf("\r\n????WiFi......\r\n");
+				if (ESP8266_JoinAP(macUser_ESP8266_ApSsid, macUser_ESP8266_ApPwd))
+				{
+					ESP8266_Enable_MultipleId(DISABLE);
+					g_net_state = 2;
+					printf("\r\nWiFi????,???????\r\n");
+				}
+			}
+			if (g_net_state == 2)
+			{
+				g_net_state = 3;
+				GetTime();
+				if (time_flag == 0)	// ????????
+				{
+					uint16_t syear = 2000 + ((setTime[0] >> 4) * 10 + (setTime[0] & 0x0F));
+					uint8_t smon   = ((setTime[1] >> 4) * 10 + (setTime[1] & 0x0F));
+					uint8_t sday   = ((setTime[2] >> 4) * 10 + (setTime[2] & 0x0F));
+					uint8_t shour  = ((setTime[3] >> 4) * 10 + (setTime[3] & 0x0F));
+					uint8_t smin   = ((setTime[4] >> 4) * 10 + (setTime[4] & 0x0F));
+					uint8_t ssec   = ((setTime[5] >> 4) * 10 + (setTime[5] & 0x0F));
+					SoftRTC_Sync(syear, smon, sday, shour, smin, ssec, setTime[6]);
+					DS1302_Write_Time_8266();
+					printf("\r\n???????DS1302??OK\r\n");
+				}
+			}
+			if (g_net_state == 3)
+			{
+				g_net_state = 4;
+				GetWeather();
+				printf("\r\n??????????\r\n");
+			}
+			
+			// ===== ??????? =====
 			if(Key_Scan(macKEY2_GPIO_PORT,macKEY2_GPIO_PIN) == KEY_ON)
 			{ 
 				GetTime();	// ????????
