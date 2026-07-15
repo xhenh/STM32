@@ -31,6 +31,7 @@ extern Page_t           g_page;
 extern SettingsMode_t   g_set_mode;
 extern NetState_t       g_net_state;
 extern uint8_t          g_weather_code;
+extern int8_t            g_weather_temp;
 extern uint8_t          g_temp_high, g_temp_low;
 extern uint8_t          g_humi_high, g_humi_low;
 extern uint8_t          g_temperature, g_humidity;

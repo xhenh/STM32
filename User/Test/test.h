@@ -7,34 +7,36 @@
 
 
 
-/********************************** ÓÃ»§ÐèÒªÉèÖÃµÄ²ÎÊý**********************************/
-#define      macUser_ESP8266_ApSsid                       "CMCC-69af"                //ÒªÁ¬½ÓµÄÈÈµãµÄÃû³Æ
-#define      macUser_ESP8266_ApPwd                        "v7Xmc5Vs"           //ÒªÁ¬½ÓµÄÈÈµãµÄÃÜÔ¿
+/********************************** ï¿½Ã»ï¿½ï¿½ï¿½Òªï¿½ï¿½ï¿½ÃµÄ²ï¿½ï¿½ï¿½**********************************/
+#define      macUser_ESP8266_ApSsid                       "CMCC-69af"                //Òªï¿½ï¿½ï¿½Óµï¿½ï¿½Èµï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
+#define      macUser_ESP8266_ApPwd                        "v7Xmc5Vs"           //Òªï¿½ï¿½ï¿½Óµï¿½ï¿½Èµï¿½ï¿½ï¿½ï¿½Ô¿
 
 
-//±±¾©Ê±¼ä·þÎñÆ÷¼°¶Ë¿Ú
-//#define      BEIJING_TIME_IP            "103.205.4.43"      //ÒªÁ¬½ÓµÄ·þÎñÆ÷µÄ IP
-#define      BEIJING_TIME_IP            "api.nowapi.com"      //ÒªÁ¬½ÓµÄ·þÎñÆ÷µÄ IP
-#define      BEIJING_TIME_Port         	 "80"               //ÒªÁ¬½ÓµÄ·þÎñÆ÷µÄ¶Ë¿Ú
+//ï¿½ï¿½ï¿½ï¿½Ê±ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ë¿ï¿½
+//#define      BEIJING_TIME_IP            "103.205.4.43"      //Òªï¿½ï¿½ï¿½ÓµÄ·ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ IP
+#define      BEIJING_TIME_IP            "api.nowapi.com"      //Òªï¿½ï¿½ï¿½ÓµÄ·ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ IP
+#define      BEIJING_TIME_Port         	 "80"               //Òªï¿½ï¿½ï¿½ÓµÄ·ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ä¶Ë¿ï¿½
 
-//ÌìÆø·þÎñÆ÷¼°¶Ë¿Ú
-//#define      GUANGZHOU_WEATHER_IP                 "116.62.81.138"      //ÒªÁ¬½ÓµÄ·þÎñÆ÷µÄ IP
-#define      GUANGZHOU_WEATHER_IP                 "api.seniverse.com"      //ÒªÁ¬½ÓµÄ·þÎñÆ÷µÄ IP
-#define      GUANGZHOU_WEATHER_Port            	   "80"               //ÒªÁ¬½ÓµÄ·þÎñÆ÷µÄ¶Ë¿Ú
+//ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ë¿ï¿½
+//#define      GUANGZHOU_WEATHER_IP                 "116.62.81.138"      //Òªï¿½ï¿½ï¿½ÓµÄ·ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ IP
+#define      GUANGZHOU_WEATHER_IP                 "api.seniverse.com"      //Òªï¿½ï¿½ï¿½ÓµÄ·ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ IP
+#define      GUANGZHOU_WEATHER_Port            	   "80"               //Òªï¿½ï¿½ï¿½ÓµÄ·ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ä¶Ë¿ï¿½
 
 
-/********************************** Íâ²¿È«¾Ö±äÁ¿ ***************************************/
+/********************************** ï¿½â²¿È«ï¿½Ö±ï¿½ï¿½ï¿½ ***************************************/
 extern volatile uint8_t ucTcpClosedFlag;
 
 
 
-/********************************** ²âÊÔº¯ÊýÉùÃ÷ ***************************************/
-void                     ESP8266_StaTcpClient_UnvarnishTest  ( void );
+/********************************** ?????????? ***************************************/
+void                     ESP8266_StaTcpClient_UnvarnishTest  ( void );  /* ???app.c?? */
 uint16_t atoi16(char* str,uint16_t base );
 char c2d(uint8_t c);
 void GetTime(void);
 void GetWeather(void);
 void KEY_Init(void);
+void GetTime_ds1302(void);
+void scant(void);
 
 #endif
 

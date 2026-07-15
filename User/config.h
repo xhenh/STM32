@@ -16,10 +16,10 @@
 #define WEATHER_API_PATH                "https://api.seniverse.com/v3/weather/now.json?key=S1k56QqjcwA6xIx9A&location=guangzhou&language=zh-Hans&unit=c"
 
 /********************************** 阈值默认值 **********************************/
-#define DEFAULT_TEMP_HIGH               90
-#define DEFAULT_TEMP_LOW                20
-#define DEFAULT_HUMI_HIGH               38
-#define DEFAULT_HUMI_LOW                10
+#define DEFAULT_TEMP_HIGH               35
+#define DEFAULT_TEMP_LOW                15
+#define DEFAULT_HUMI_HIGH               80
+#define DEFAULT_HUMI_LOW                30
 
 /********************************** 网络重试参数 **********************************/
 #define WIFI_JOIN_TIMEOUT_MS            5000

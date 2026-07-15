@@ -336,7 +336,7 @@
               <MiscControls></MiscControls>
               <Define>STM32F10X_MD, USE_STDPERIPH_DRIVER</Define>
               <Undefine></Undefine>
-              <IncludePath>..\..\Libraries\CMSIS;..\..\User;..\..\Libraries\FWlib\inc;..\..\User\gpio;..\..\User\SysTick;..\..\User\usart;..\..\User\Common;..\..\User\ESP8266;..\..\User\Test;..\..\User\dht11;..\..\User\DS1302</IncludePath>
+              <IncludePath>..\..\Libraries\CMSIS;..\..\User;..\..\User\app;..\..\Libraries\FWlib\inc;..\..\User\gpio;..\..\User\SysTick;..\..\User\usart;..\..\User\Common;..\..\User\ESP8266;..\..\User\Test;..\..\User\dht11;..\..\User\DS1302</IncludePath>
             </VariousControls>
           </Cads>
           <Aads>
@@ -634,6 +634,31 @@
               <FileName>DHT11.c</FileName>
               <FileType>1</FileType>
               <FilePath>..\..\User\DHT11.c</FilePath>
+            </File>
+            <File>
+              <FileName>app.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\..\User\app\app.c</FilePath>
+            </File>
+            <File>
+              <FileName>app_weather.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\..\User\app\app_weather.c</FilePath>
+            </File>
+            <File>
+              <FileName>app.h</FileName>
+              <FileType>5</FileType>
+              <FilePath>..\..\User\app\app.h</FilePath>
+            </File>
+            <File>
+              <FileName>app_weather.h</FileName>
+              <FileType>5</FileType>
+              <FilePath>..\..\User\app\app_weather.h</FilePath>
+            </File>
+            <File>
+              <FileName>config.h</FileName>
+              <FileType>5</FileType>
+              <FilePath>..\..\User\config.h</FilePath>
             </File>
           </Files>
         </Group>
