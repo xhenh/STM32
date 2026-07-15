@@ -80,7 +80,7 @@ uint8_t Weather_Fetch(void)
     uint8_t us_retry = 0;
     uint8_t http_retry = 0;
     char weather_flag = 1;
-    extern char cStr[1500];  /* use test.c's buffer */
+    extern char cStr[1500];  /* buffer shared with app_time, defined in app.c */
 
     /* TCP connect */
     while (!ESP8266_Link_Server(enumTCP, WEATHER_API_HOST, WEATHER_API_PORT, Single_ID_0))

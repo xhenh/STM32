@@ -18,7 +18,6 @@
 ..\..\output\main.o: C:\Keil_v5\ARM\ARMCC\Bin\..\include\stdbool.h
 ..\..\output\main.o: ..\..\User\app/app.h
 ..\..\output\main.o: ..\..\User\config.h
-..\..\output\main.o: ..\..\User\Test\test.h
 ..\..\output\main.o: ..\..\User\oled.h
 ..\..\output\main.o: C:\Keil_v5\ARM\ARMCC\Bin\..\include\stdlib.h
 ..\..\output\main.o: ..\..\User\bsp_pcf8563.h

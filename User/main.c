@@ -3,7 +3,6 @@
 #include "bsp_SysTick.h"
 #include "bsp_esp8266.h"
 #include "app/app.h"
-#include "test.h"
 #include "oled.h"
 #include "bsp_pcf8563.h"
 #include "bsp_key.h" 
@@ -22,7 +21,6 @@ int main ( void )
 	DS1302_Init();
 	Init_LEDpin();
 	Key_GPIO_Config();
-	KEY_Init();
 	DHT11_Init();
 	OLED_Init();
 	OLED_Clear();

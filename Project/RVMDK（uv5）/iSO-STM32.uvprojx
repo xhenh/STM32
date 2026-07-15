@@ -646,6 +646,16 @@
               <FilePath>..\..\User\app\app_weather.c</FilePath>
             </File>
             <File>
+              <FileName>app_time.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\..\User\app\app_time.c</FilePath>
+            </File>
+            <File>
+              <FileName>app_settings.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\..\User\app\app_settings.c</FilePath>
+            </File>
+            <File>
               <FileName>app.h</FileName>
               <FileType>5</FileType>
               <FilePath>..\..\User\app\app.h</FilePath>
@@ -654,6 +664,16 @@
               <FileName>app_weather.h</FileName>
               <FileType>5</FileType>
               <FilePath>..\..\User\app\app_weather.h</FilePath>
+            </File>
+            <File>
+              <FileName>app_time.h</FileName>
+              <FileType>5</FileType>
+              <FilePath>..\..\User\app\app_time.h</FilePath>
+            </File>
+            <File>
+              <FileName>app_settings.h</FileName>
+              <FileType>5</FileType>
+              <FilePath>..\..\User\app\app_settings.h</FilePath>
             </File>
             <File>
               <FileName>config.h</FileName>

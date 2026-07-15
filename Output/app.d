@@ -13,6 +13,8 @@
 ..\..\output\app.o: ..\..\Libraries\FWlib\inc\misc.h
 ..\..\output\app.o: ..\..\User\config.h
 ..\..\output\app.o: ..\..\User\app\app_weather.h
+..\..\output\app.o: ..\..\User\app\app_time.h
+..\..\output\app.o: ..\..\User\app\app_settings.h
 ..\..\output\app.o: ..\..\User\ESP8266\bsp_esp8266.h
 ..\..\output\app.o: ..\..\User\Common\common.h
 ..\..\output\app.o: C:\Keil_v5\ARM\ARMCC\Bin\..\include\stdio.h

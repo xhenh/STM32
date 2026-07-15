@@ -1,5 +1,7 @@
 #include "app.h"
 #include "app_weather.h"
+#include "app_time.h"
+#include "app_settings.h"
 #include "bsp_esp8266.h"
 #include "bsp_SysTick.h"
 #include "stdio.h"
@@ -24,6 +26,7 @@ uint8_t         g_humi_high     = DEFAULT_HUMI_HIGH;
 uint8_t         g_humi_low      = DEFAULT_HUMI_LOW;
 uint8_t         g_temperature   = 0;
 uint8_t         g_humidity      = 0;
+char            cStr[1500]      = {0};   /* shared HTTP buffer */
 
 /********************************** SoftRTC **********************************/
 static uint32_t g_rtc_last_tick = 0;
@@ -150,15 +153,6 @@ static void DS1302_Diagnostic(void)
     printf("========== DS1302 Diagnostic End ==========\r\n\r\n");
 }
 
-/********************************** Legacy Functions (transitional) **********************************/
-extern void GetTime(void);
-extern void GetTime_ds1302(void);
-extern void scant(void);
-extern char time_flag;
-extern u8 caiji;
-extern u8 temperature;   /* old temperature from test.c, used by GetTime_ds1302 */
-extern u8 humidity;      /* old humidity from test.c */
-
 /********************************** App_Init() **********************************/
 void App_Init(void)
 {
@@ -187,6 +181,7 @@ void App_Init(void)
     Index_Static();
     printf("\r\nDS1302 read done, connecting WiFi...\r\n");
 
+    KEY_Init();
     macESP8266_CH_ENABLE();
     ESP8266_AT_Test();
     ESP8266_Net_Mode_Choose(STA);
@@ -219,15 +214,16 @@ void App_Run(void)
             if (g_page == PAGE_MAIN)
             {
                 g_page = PAGE_SETTINGS;
+                g_set_mode = SET_NORMAL;
                 OLED_Clear();
             }
             else
             {
                 g_page = PAGE_MAIN;
+                g_set_mode = SET_NORMAL;
                 OLED_Clear();
                 Index_Static();
                 Weather_Fetch();
-                temperature = g_weather_temp;
                 Weather_Display(g_weather_code);
             }
             LED1 = 1;
@@ -251,8 +247,7 @@ void App_Run(void)
             if (g_net_state == NET_WIFI_OK)
             {
                 g_net_state = NET_TIME_OK;
-                GetTime();
-                if (time_flag == 0)
+                if (Time_NetSync() == 0)
                 {
                     uint16_t syear = 2000 + ((setTime[0] >> 4) * 10 + (setTime[0] & 0x0F));
                     uint8_t  smon  = ((setTime[1] >> 4) * 10 + (setTime[1] & 0x0F));
@@ -269,7 +264,6 @@ void App_Run(void)
             {
                 g_net_state = NET_READY;
                 Weather_Fetch();
-                temperature = g_weather_temp;
                 Weather_Display(g_weather_code);
                 printf("\r\nWeather fetch done\r\n");
             }
@@ -277,7 +271,7 @@ void App_Run(void)
             /* KEY2: manual refresh time + weather */
             if (Key_Scan(macKEY2_GPIO_PORT, macKEY2_GPIO_PIN) == KEY_ON)
             {
-                GetTime();
+                Time_NetSync();
                 {
                     uint16_t syear = 2000 + ((setTime[0] >> 4) * 10 + (setTime[0] & 0x0F));
                     uint8_t  smon  = ((setTime[1] >> 4) * 10 + (setTime[1] & 0x0F));
@@ -289,7 +283,6 @@ void App_Run(void)
                 }
                 DS1302_Write_Time_8266();
                 Weather_Fetch();
-                temperature = g_weather_temp;
                 Weather_Display(g_weather_code);
             }
 
@@ -298,10 +291,9 @@ void App_Run(void)
 
             /* DHT11 read (for alarm check only, OLED temp shows API weather) */
             DHT11_Read_Data(&g_temperature, &g_humidity);
-            humidity    = g_humidity;
 
             /* Weekday display */
-            GetTime_ds1302();
+            Time_WeekdayDisplay(g_rtc_week);
 
             /* OLED time display */
             printf("Time: %04d-%02d-%02d %02d:%02d:%02d\r\n",
@@ -330,13 +322,11 @@ void App_Run(void)
         /* ===== Settings Page ===== */
         if (g_page == PAGE_SETTINGS)
         {
-            scant();  /* transitional: still calls old function */
+            Settings_Run();
 
-            if (caiji == 0)
+            if (g_set_mode == SET_NORMAL)
             {
                 DHT11_Read_Data(&g_temperature, &g_humidity);
-                temperature = g_temperature;
-                humidity    = g_humidity;
                 OLED_ShowCHinese(0,  0, 76);
                 OLED_ShowCHinese(16, 0, 78);
                 OLED_ShowString(32, 0, ":", 16);

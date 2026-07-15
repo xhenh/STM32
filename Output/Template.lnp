@@ -42,6 +42,8 @@
 "..\..\output\dht11.o"
 "..\..\output\app.o"
 "..\..\output\app_weather.o"
+"..\..\output\app_time.o"
+"..\..\output\app_settings.o"
 --library_type=microlib --strict --scatter "..\..\Output\Template.sct"
 --summary_stderr --info summarysizes --map --load_addr_map_info --xref --callgraph --symbols
 --info sizes --info totals --info unused --info veneers

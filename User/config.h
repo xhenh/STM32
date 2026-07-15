@@ -18,7 +18,7 @@
 /********************************** 阈值默认值 **********************************/
 #define DEFAULT_TEMP_HIGH               35
 #define DEFAULT_TEMP_LOW                15
-#define DEFAULT_HUMI_HIGH               80
+#define DEFAULT_HUMI_HIGH               90
 #define DEFAULT_HUMI_LOW                30
 
 /********************************** 网络重试参数 **********************************/
