@@ -21,6 +21,9 @@
 #define DEFAULT_HUMI_HIGH               90
 #define DEFAULT_HUMI_LOW                30
 
+/********************************** 时间补偿 **********************************/
+#define NTP_FIXED_OFFSET_SEC            7       /* nowapi server clock skew, observed ~7s behind */
+
 /********************************** 网络重试参数 **********************************/
 #define WIFI_JOIN_TIMEOUT_MS            5000
 #define TCP_LINK_RETRY_MAX              5

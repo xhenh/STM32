@@ -27,6 +27,7 @@ uint8_t         g_humi_low      = DEFAULT_HUMI_LOW;
 uint8_t         g_temperature   = 0;
 uint8_t         g_humidity      = 0;
 char            cStr[1500]      = {0};   /* shared HTTP buffer */
+uint32_t        g_ntp_parse_tick = 0;    /* time_i captured when NTP response parsed */
 
 /********************************** SoftRTC **********************************/
 static uint32_t g_rtc_last_tick = 0;
@@ -199,35 +200,79 @@ void App_Init(void)
     LED1 = 1;
 }
 
+/* ---- apply time compensation after NTP parse ---- */
+static void Time_Compensate(uint16_t *year, uint8_t *mon, uint8_t *day,
+                            uint8_t *hour, uint8_t *min, uint8_t *sec)
+{
+    uint32_t elapsed_sec = (time_i - g_ntp_parse_tick) / 100;  /* 10ms tick -> seconds */
+    uint32_t total_sec   = elapsed_sec + NTP_FIXED_OFFSET_SEC;
+    *sec += (uint8_t)total_sec;
+    while (*sec >= 60) { *sec -= 60; (*min)++; }
+    while (*min >= 60) { *min -= 60; (*hour)++; }
+    while (*hour >= 24) { *hour -= 24; (*day)++; }
+    printf("Time compensated: +%lu sec (dynamic +%lu, fixed +%d), now %04d-%02d-%02d %02d:%02d:%02d\r\n",
+           total_sec, elapsed_sec, NTP_FIXED_OFFSET_SEC, *year, *mon, *day, *hour, *min, *sec);
+}
+
+/* ---- parse BCD setTime[] and sync SoftRTC with compensation ---- */
+static void Time_Sync_From_NTP(void)
+{
+    uint16_t syear = 2000 + ((setTime[0] >> 4) * 10 + (setTime[0] & 0x0F));
+    uint8_t  smon  = ((setTime[1] >> 4) * 10 + (setTime[1] & 0x0F));
+    uint8_t  sday  = ((setTime[2] >> 4) * 10 + (setTime[2] & 0x0F));
+    uint8_t  shour = ((setTime[3] >> 4) * 10 + (setTime[3] & 0x0F));
+    uint8_t  smin  = ((setTime[4] >> 4) * 10 + (setTime[4] & 0x0F));
+    uint8_t  ssec  = ((setTime[5] >> 4) * 10 + (setTime[5] & 0x0F));
+
+    Time_Compensate(&syear, &smon, &sday, &shour, &smin, &ssec);
+    SoftRTC_Sync(syear, smon, sday, shour, smin, ssec, setTime[6]);
+    DS1302_Write_Time_8266();
+    printf("\r\nNTP sync done, DS1302 updated\r\n");
+}
+
 /********************************** App_Run() **********************************/
 void App_Run(void)
 {
     uint32_t net_retry_tick = 0;
+    uint32_t loop_tick      = 0;
+    uint8_t  key3_prev      = 1;   /* 1 = not pressed (pull-up) */
 
     while (1)
     {
-        /* KEY3 (PA8): toggle main / settings page */
-        if ((GPIOA->IDR & GPIO_Pin_8) == 0)
+        /* ---- KEY3 (PA8): edge-detect toggle main/settings (non-blocking) ---- */
         {
-            while ((GPIOA->IDR & GPIO_Pin_8) == 0);
-
-            if (g_page == PAGE_MAIN)
+            uint8_t key3_now = (GPIOA->IDR & GPIO_Pin_8) ? 1 : 0;
+            if (key3_prev == 1 && key3_now == 0)
             {
-                g_page = PAGE_SETTINGS;
-                g_set_mode = SET_NORMAL;
-                OLED_Clear();
+                /* debounce: only accept after 50ms quiet */
+                static uint32_t key3_debounce = 0;
+                if ((time_i - key3_debounce) > 50)
+                {
+                    key3_debounce = time_i;
+                    if (g_page == PAGE_MAIN)
+                    {
+                        g_page = PAGE_SETTINGS;
+                        g_set_mode = SET_NORMAL;
+                        OLED_Clear();
+                    }
+                    else
+                    {
+                        g_page = PAGE_MAIN;
+                        g_set_mode = SET_NORMAL;
+                        OLED_Clear();
+                        Index_Static();
+                        Weather_Fetch();
+                        Weather_Display(g_weather_code);
+                    }
+                    LED1 = 1;
+                }
             }
-            else
-            {
-                g_page = PAGE_MAIN;
-                g_set_mode = SET_NORMAL;
-                OLED_Clear();
-                Index_Static();
-                Weather_Fetch();
-                Weather_Display(g_weather_code);
-            }
-            LED1 = 1;
+            key3_prev = key3_now;
         }
+
+        /* ---- periodic tasks: run every 200ms (time_i is 10ms units) ---- */
+        if ((time_i - loop_tick) < 20) continue;
+        loop_tick = time_i;
 
         /* ===== Main Page ===== */
         if (g_page == PAGE_MAIN)
@@ -249,15 +294,7 @@ void App_Run(void)
                 g_net_state = NET_TIME_OK;
                 if (Time_NetSync() == 0)
                 {
-                    uint16_t syear = 2000 + ((setTime[0] >> 4) * 10 + (setTime[0] & 0x0F));
-                    uint8_t  smon  = ((setTime[1] >> 4) * 10 + (setTime[1] & 0x0F));
-                    uint8_t  sday  = ((setTime[2] >> 4) * 10 + (setTime[2] & 0x0F));
-                    uint8_t  shour = ((setTime[3] >> 4) * 10 + (setTime[3] & 0x0F));
-                    uint8_t  smin  = ((setTime[4] >> 4) * 10 + (setTime[4] & 0x0F));
-                    uint8_t  ssec  = ((setTime[5] >> 4) * 10 + (setTime[5] & 0x0F));
-                    SoftRTC_Sync(syear, smon, sday, shour, smin, ssec, setTime[6]);
-                    DS1302_Write_Time_8266();
-                    printf("\r\nNTP sync done, DS1302 updated\r\n");
+                    Time_Sync_From_NTP();
                 }
             }
             if (g_net_state == NET_TIME_OK)
@@ -272,16 +309,7 @@ void App_Run(void)
             if (Key_Scan(macKEY2_GPIO_PORT, macKEY2_GPIO_PIN) == KEY_ON)
             {
                 Time_NetSync();
-                {
-                    uint16_t syear = 2000 + ((setTime[0] >> 4) * 10 + (setTime[0] & 0x0F));
-                    uint8_t  smon  = ((setTime[1] >> 4) * 10 + (setTime[1] & 0x0F));
-                    uint8_t  sday  = ((setTime[2] >> 4) * 10 + (setTime[2] & 0x0F));
-                    uint8_t  shour = ((setTime[3] >> 4) * 10 + (setTime[3] & 0x0F));
-                    uint8_t  smin  = ((setTime[4] >> 4) * 10 + (setTime[4] & 0x0F));
-                    uint8_t  ssec  = ((setTime[5] >> 4) * 10 + (setTime[5] & 0x0F));
-                    SoftRTC_Sync(syear, smon, sday, shour, smin, ssec, setTime[6]);
-                }
-                DS1302_Write_Time_8266();
+                Time_Sync_From_NTP();
                 Weather_Fetch();
                 Weather_Display(g_weather_code);
             }
@@ -350,7 +378,5 @@ void App_Run(void)
                 }
             }
         }
-
-        Delay_ms(200);
     }
 }

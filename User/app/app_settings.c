@@ -4,6 +4,8 @@
 #include "oled.h"
 #include "LED.h"
 
+extern volatile uint32_t time_i;   /* defined in stm32f10x_it.c */
+
 #define KEY0  PAin(5)
 #define KEY1  PAin(6)
 #define KEY2  PAin(7)
@@ -19,31 +21,44 @@ void KEY_Init(void)
     GPIO_Init(GPIOA, &GPIO_InitStructure);
 }
 
-/* ---- generic threshold adjust helper ---- */
+/* ---- generic threshold adjust helper (non-blocking, edge-detect) ---- */
 static void Threshold_Adjust(uint8_t *value, uint8_t max_val)
 {
-    if (!KEY1) {
-        Delay_us(100000);
-        if (!KEY1) {
-            if (*value < max_val) (*value)++;
-            else *value = 0;
-        }
+    static uint32_t key1_tick = 0, key2_tick = 0;
+    static uint8_t  key1_prev = 1, key2_prev = 1;
+    uint8_t key1_now = KEY1 ? 1 : 0;
+    uint8_t key2_now = KEY2 ? 1 : 0;
+
+    /* KEY1: increment (falling edge + 50ms debounce) */
+    if (key1_prev == 1 && key1_now == 0 && (time_i - key1_tick) > 50)
+    {
+        key1_tick = time_i;
+        if (*value < max_val) (*value)++;
+        else *value = 0;
     }
-    if (!KEY2) {
-        Delay_us(100000);
-        if (!KEY2) {
-            if (*value > 0) (*value)--;
-            else *value = max_val;
-        }
+    key1_prev = key1_now;
+
+    /* KEY2: decrement (falling edge + 50ms debounce) */
+    if (key2_prev == 1 && key2_now == 0 && (time_i - key2_tick) > 50)
+    {
+        key2_tick = time_i;
+        if (*value > 0) (*value)--;
+        else *value = max_val;
     }
+    key2_prev = key2_now;
 }
 
-/* ---- settings page: mode switch + threshold adjustment ---- */
+/* ---- settings page: mode switch + threshold adjustment (non-blocking) ---- */
 void Settings_Run(void)
 {
-    /* KEY0: cycle settings mode */
-    if (!KEY0) {
-        while (!KEY0);
+    static uint32_t key0_tick = 0;
+    static uint8_t  key0_prev = 1;
+    uint8_t key0_now = KEY0 ? 1 : 0;
+
+    /* KEY0: cycle settings mode (falling edge + 50ms debounce) */
+    if (key0_prev == 1 && key0_now == 0 && (time_i - key0_tick) > 50)
+    {
+        key0_tick = time_i;
         g_set_mode = (SettingsMode_t)((g_set_mode + 1) % 5);  /* 0→1→2→3→4→0 */
         switch (g_set_mode) {
             case SET_NORMAL:
@@ -66,6 +81,7 @@ void Settings_Run(void)
             default: break;
         }
     }
+    key0_prev = key0_now;
 
     /* adjust current threshold value */
     switch (g_set_mode) {

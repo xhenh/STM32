@@ -10,6 +10,8 @@
 
 extern char cStr[1500];    /* buffer shared with app_weather, defined in app.c */
 extern u8   setTime[8];    /* BCD time array, defined in ds1302.c */
+extern volatile uint32_t time_i;          /* defined in stm32f10x_it.c */
+extern uint32_t g_ntp_parse_tick;         /* defined in app.c */
 
 /* ---- helper: hex char to decimal ---- */
 char c2d(uint8_t c)
@@ -100,6 +102,9 @@ uint8_t Time_NetSync(void)
         char   *resp = strEsp8266_Fram_Record.Data_RX_BUF;
         char   *pdt, *pw;
         uint8_t w;
+
+        /* capture tick for time compensation */
+        g_ntp_parse_tick = time_i;
 
         /* Parse "datetime_1":"2026-07-10 01:40:04" */
         pdt = strstr(resp, "\"datetime_1\":\"");

@@ -36,6 +36,9 @@ extern uint8_t          g_temp_high, g_temp_low;
 extern uint8_t          g_humi_high, g_humi_low;
 extern uint8_t          g_temperature, g_humidity;
 
+/********************************** 时间补偿 **********************************/
+extern uint32_t g_ntp_parse_tick;   /* time_i captured when NTP response parsed */
+
 /********************************** SoftRTC 接口 **********************************/
 extern uint16_t g_rtc_year;
 extern uint8_t  g_rtc_mon, g_rtc_day, g_rtc_hour, g_rtc_min, g_rtc_sec, g_rtc_week;
