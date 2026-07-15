@@ -261,8 +261,7 @@ void App_Run(void)
                         g_set_mode = SET_NORMAL;
                         OLED_Clear();
                         Index_Static();
-                        Weather_Fetch();
-                        Weather_Display(g_weather_code);
+                        Weather_Display(g_weather_code);   /* redraw cached weather, no re-fetch */
                     }
                     LED1 = 1;
                 }
@@ -273,6 +272,9 @@ void App_Run(void)
         /* ---- periodic tasks: run every 200ms (time_i is 10ms units) ---- */
         if ((time_i - loop_tick) < 20) continue;
         loop_tick = time_i;
+
+        /* SoftRTC tick: runs on every page (DS1302 is self-keeping) */
+        SoftRTC_Tick();
 
         /* ===== Main Page ===== */
         if (g_page == PAGE_MAIN)
@@ -313,9 +315,6 @@ void App_Run(void)
                 Weather_Fetch();
                 Weather_Display(g_weather_code);
             }
-
-            /* SoftRTC tick */
-            SoftRTC_Tick();
 
             /* DHT11 read (for alarm check only, OLED temp shows API weather) */
             DHT11_Read_Data(&g_temperature, &g_humidity);
