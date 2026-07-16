@@ -14,13 +14,13 @@
 
 int main ( void )
 {
+	NVIC_PriorityGroupConfig(NVIC_PriorityGroup_2);
 	SysTick_Init();
 	Delay_us(100000);
 	USARTx_Config();
 	ESP8266_Init();
 	DS1302_Init();
 	Init_LEDpin();
-	Key_GPIO_Config();
 	DHT11_Init();
 	OLED_Init();
 	OLED_Clear();

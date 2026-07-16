@@ -15,13 +15,13 @@
 ..\..\output\app.o: ..\..\User\app\app_weather.h
 ..\..\output\app.o: ..\..\User\app\app_time.h
 ..\..\output\app.o: ..\..\User\app\app_settings.h
+..\..\output\app.o: ..\..\User\app\app_net.h
 ..\..\output\app.o: ..\..\User\ESP8266\bsp_esp8266.h
 ..\..\output\app.o: ..\..\User\Common\common.h
 ..\..\output\app.o: C:\Keil_v5\ARM\ARMCC\Bin\..\include\stdio.h
 ..\..\output\app.o: C:\Keil_v5\ARM\ARMCC\Bin\..\include\stdbool.h
 ..\..\output\app.o: ..\..\User\SysTick\bsp_SysTick.h
 ..\..\output\app.o: C:\Keil_v5\ARM\ARMCC\Bin\..\include\string.h
-..\..\output\app.o: ..\..\User\bsp_pcf8563.h
 ..\..\output\app.o: ..\..\User\stm32f10x_it.h
 ..\..\output\app.o: ..\..\User\oled.h
 ..\..\output\app.o: C:\Keil_v5\ARM\ARMCC\Bin\..\include\stdlib.h

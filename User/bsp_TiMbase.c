@@ -1,35 +1,33 @@
 
-// »ù±¾¶¨Ê±Æ÷TIMx,x[6,7]¶¨Ê±³õÊ¼»¯º¯Êý
+// ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ê±ï¿½ï¿½TIMx,x[6,7]ï¿½ï¿½Ê±ï¿½ï¿½Ê¼ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
 
 #include "bsp_TiMbase.h" 
 
-// ÖÐ¶ÏÓÅÏÈ¼¶ÅäÖÃ
+// ï¿½Ð¶ï¿½ï¿½ï¿½ï¿½È¼ï¿½ï¿½ï¿½ï¿½ï¿½
 static void BASIC_TIM_NVIC_Config(void)
 {
     NVIC_InitTypeDef NVIC_InitStructure; 
-    // ÉèÖÃÖÐ¶Ï×éÎª0
-    NVIC_PriorityGroupConfig(NVIC_PriorityGroup_0);		
-		// ÉèÖÃÖÐ¶ÏÀ´Ô´
+		// ï¿½ï¿½ï¿½ï¿½ï¿½Ð¶ï¿½ï¿½ï¿½Ô´
     NVIC_InitStructure.NVIC_IRQChannel = BASIC_TIM_IRQ ;	
-		// ÉèÖÃÖ÷ÓÅÏÈ¼¶Îª 0
+		// ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½È¼ï¿½Îª 0
     NVIC_InitStructure.NVIC_IRQChannelPreemptionPriority = 0;	 
-	  // ÉèÖÃÇÀÕ¼ÓÅÏÈ¼¶Îª3
+	  // ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Õ¼ï¿½ï¿½ï¿½È¼ï¿½Îª3
     NVIC_InitStructure.NVIC_IRQChannelSubPriority = 3;	
     NVIC_InitStructure.NVIC_IRQChannelCmd = ENABLE;
     NVIC_Init(&NVIC_InitStructure);
 }
 
 /*
- * ×¢Òâ£ºTIM_TimeBaseInitTypeDef½á¹¹ÌåÀïÃæÓÐ5¸ö³ÉÔ±£¬TIM6ºÍTIM7µÄ¼Ä´æÆ÷ÀïÃæÖ»ÓÐ
- * TIM_PrescalerºÍTIM_Period£¬ËùÒÔÊ¹ÓÃTIM6ºÍTIM7µÄÊ±ºòÖ»Ðè³õÊ¼»¯ÕâÁ½¸ö³ÉÔ±¼´¿É£¬
- * ÁíÍâÈý¸ö³ÉÔ±ÊÇÍ¨ÓÃ¶¨Ê±Æ÷ºÍ¸ß¼¶¶¨Ê±Æ÷²ÅÓÐ.
+ * ×¢ï¿½â£ºTIM_TimeBaseInitTypeDefï¿½á¹¹ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½5ï¿½ï¿½ï¿½ï¿½Ô±ï¿½ï¿½TIM6ï¿½ï¿½TIM7ï¿½Ä¼Ä´ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ö»ï¿½ï¿½
+ * TIM_Prescalerï¿½ï¿½TIM_Periodï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ê¹ï¿½ï¿½TIM6ï¿½ï¿½TIM7ï¿½ï¿½Ê±ï¿½ï¿½Ö»ï¿½ï¿½ï¿½Ê¼ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ô±ï¿½ï¿½ï¿½É£ï¿½
+ * ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ô±ï¿½ï¿½Í¨ï¿½Ã¶ï¿½Ê±ï¿½ï¿½ï¿½Í¸ß¼ï¿½ï¿½ï¿½Ê±ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½.
  *-----------------------------------------------------------------------------
  *typedef struct
- *{ TIM_Prescaler            ¶¼ÓÐ
- *	TIM_CounterMode			     TIMx,x[6,7]Ã»ÓÐ£¬ÆäËû¶¼ÓÐ
- *  TIM_Period               ¶¼ÓÐ
- *  TIM_ClockDivision        TIMx,x[6,7]Ã»ÓÐ£¬ÆäËû¶¼ÓÐ
- *  TIM_RepetitionCounter    TIMx,x[1,8,15,16,17]²ÅÓÐ
+ *{ TIM_Prescaler            ï¿½ï¿½ï¿½ï¿½
+ *	TIM_CounterMode			     TIMx,x[6,7]Ã»ï¿½Ð£ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
+ *  TIM_Period               ï¿½ï¿½ï¿½ï¿½
+ *  TIM_ClockDivision        TIMx,x[6,7]Ã»ï¿½Ð£ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
+ *  TIM_RepetitionCounter    TIMx,x[1,8,15,16,17]ï¿½ï¿½ï¿½ï¿½
  *}TIM_TimeBaseInitTypeDef; 
  *-----------------------------------------------------------------------------
  */
@@ -39,34 +37,34 @@ static void BASIC_TIM_Mode_Config(void)
 {
     TIM_TimeBaseInitTypeDef  TIM_TimeBaseStructure;
 		
-		// ¿ªÆô¶¨Ê±Æ÷Ê±ÖÓ,¼´ÄÚ²¿Ê±ÖÓCK_INT=72M
+		// ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ê±ï¿½ï¿½Ê±ï¿½ï¿½,ï¿½ï¿½ï¿½Ú²ï¿½Ê±ï¿½ï¿½CK_INT=72M
     BASIC_TIM_APBxClock_FUN(BASIC_TIM_CLK, ENABLE);
 	
-		// ×Ô¶¯ÖØ×°ÔØ¼Ä´æÆ÷µÄÖµ£¬ÀÛ¼ÆTIM_Period+1¸öÆµÂÊºó²úÉúÒ»¸ö¸üÐÂ»òÕßÖÐ¶Ï
+		// ï¿½Ô¶ï¿½ï¿½ï¿½×°ï¿½Ø¼Ä´ï¿½ï¿½ï¿½ï¿½ï¿½Öµï¿½ï¿½ï¿½Û¼ï¿½TIM_Period+1ï¿½ï¿½Æµï¿½Êºï¿½ï¿½ï¿½ï¿½Ò»ï¿½ï¿½ï¿½ï¿½ï¿½Â»ï¿½ï¿½ï¿½ï¿½Ð¶ï¿½
     TIM_TimeBaseStructure.TIM_Period = BASIC_TIM_Period;	
 
-	  // Ê±ÖÓÔ¤·ÖÆµÊýÎª
+	  // Ê±ï¿½ï¿½Ô¤ï¿½ï¿½Æµï¿½ï¿½Îª
     TIM_TimeBaseStructure.TIM_Prescaler= BASIC_TIM_Prescaler;
 	
-		// Ê±ÖÓ·ÖÆµÒò×Ó £¬»ù±¾¶¨Ê±Æ÷Ã»ÓÐ£¬²»ÓÃ¹Ü
+		// Ê±ï¿½Ó·ï¿½Æµï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ê±ï¿½ï¿½Ã»ï¿½Ð£ï¿½ï¿½ï¿½ï¿½Ã¹ï¿½
     //TIM_TimeBaseStructure.TIM_ClockDivision=TIM_CKD_DIV1;
 		
-		// ¼ÆÊýÆ÷¼ÆÊýÄ£Ê½£¬»ù±¾¶¨Ê±Æ÷Ö»ÄÜÏòÉÏ¼ÆÊý£¬Ã»ÓÐ¼ÆÊýÄ£Ê½µÄÉèÖÃ
+		// ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ä£Ê½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ê±ï¿½ï¿½Ö»ï¿½ï¿½ï¿½ï¿½ï¿½Ï¼ï¿½ï¿½ï¿½ï¿½ï¿½Ã»ï¿½Ð¼ï¿½ï¿½ï¿½Ä£Ê½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
     //TIM_TimeBaseStructure.TIM_CounterMode=TIM_CounterMode_Up; 
 		
-		// ÖØ¸´¼ÆÊýÆ÷µÄÖµ£¬»ù±¾¶¨Ê±Æ÷Ã»ÓÐ£¬²»ÓÃ¹Ü
+		// ï¿½Ø¸ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Öµï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ê±ï¿½ï¿½Ã»ï¿½Ð£ï¿½ï¿½ï¿½ï¿½Ã¹ï¿½
 		//TIM_TimeBaseStructure.TIM_RepetitionCounter=0;
 	
-	  // ³õÊ¼»¯¶¨Ê±Æ÷
+	  // ï¿½ï¿½Ê¼ï¿½ï¿½ï¿½ï¿½Ê±ï¿½ï¿½
     TIM_TimeBaseInit(BASIC_TIM, &TIM_TimeBaseStructure);
 		
-		// Çå³ý¼ÆÊýÆ÷ÖÐ¶Ï±êÖ¾Î»
+		// ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ð¶Ï±ï¿½Ö¾Î»
     TIM_ClearFlag(BASIC_TIM, TIM_FLAG_Update);
 	  
-		// ¿ªÆô¼ÆÊýÆ÷ÖÐ¶Ï
+		// ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ð¶ï¿½
     TIM_ITConfig(BASIC_TIM,TIM_IT_Update,ENABLE);
 		
-		// Ê¹ÄÜ¼ÆÊýÆ÷
+		// Ê¹ï¿½Ü¼ï¿½ï¿½ï¿½ï¿½ï¿½
     TIM_Cmd(BASIC_TIM, ENABLE);	
 }
 

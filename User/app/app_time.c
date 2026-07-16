@@ -9,7 +9,7 @@
 #include "ds1302.h"
 
 extern char cStr[1500];    /* buffer shared with app_weather, defined in app.c */
-extern u8   setTime[8];    /* BCD time array, defined in ds1302.c */
+extern u8   setTime[7];    /* BCD time array, defined in ds1302.c */
 extern volatile uint32_t time_i;          /* defined in stm32f10x_it.c */
 extern uint32_t g_ntp_parse_tick;         /* defined in app.c */
 

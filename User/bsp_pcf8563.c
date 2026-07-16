@@ -1,7 +1,7 @@
 #include "bsp_pcf8563.h"
 #include "oled.h"
 
-unsigned char setTime[7]={0,0,0,0,0,0,0};
+/* setTime is now defined in ds1302.c â€” extern in bsp_pcf8563.h resolves there */
 unsigned char realTime[7];
 unsigned char readtime[3];
 
@@ -74,7 +74,7 @@ u8 I2c_WriteByte(unsigned char byte)
 		I2c_Delay();
 		I2c_Scl_0();
 	}
-	I2c_Sda_1();		//ÊÍ·Å×ÜÏß£¬×¼±¸½ÓÊÕ´Ó»úµÄ»Ø´ð
+	I2c_Sda_1();		//ï¿½Í·ï¿½ï¿½ï¿½ï¿½ß£ï¿½×¼ï¿½ï¿½ï¿½ï¿½ï¿½Õ´Ó»ï¿½ï¿½Ä»Ø´ï¿½
 	I2c_Delay();
 	I2c_Scl_1();
 	ack = I2c_Sda_Read();
@@ -88,7 +88,7 @@ u8 I2c_ReadByte(void)
 {
 	u8 mask,data;
 	
-	I2c_Sda_1();	//ÊÍ·ÅÊý¾Ý×ÜÏß
+	I2c_Sda_1();	//ï¿½Í·ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
 	for(mask=0x80;mask>0;mask>>=1)
 	{
 		I2c_Scl_1();
@@ -109,7 +109,7 @@ u8 I2c_ReadByte(void)
 	return data;
 }
 
-//¶ÁÈ¡´Ó»úÒ»¸ö×Ö½ÚÊý¾ÝÖ®ºó²»Ïë¼ÌÐø¶ÁÈ¡ÏÂÒ»¸öÊý¾ÝÊ±£¬·¢ËÍNAK¸ø´Ó»ú
+//ï¿½ï¿½È¡ï¿½Ó»ï¿½Ò»ï¿½ï¿½ï¿½Ö½ï¿½ï¿½ï¿½ï¿½ï¿½Ö®ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½È¡ï¿½ï¿½Ò»ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ê±ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½NAKï¿½ï¿½ï¿½Ó»ï¿½
 void I2c_Nak(void)
 {
 	I2c_Sda_1();		//NAK
@@ -118,7 +118,7 @@ void I2c_Nak(void)
 	I2c_Delay();
 	I2c_Scl_0();
 }
-//¶ÁÈ¡´Ó»úÒ»¸ö×Ö½ÚÊý¾ÝÖ®ºóÏë¼ÌÐø¶ÁÈ¡ÏÂÒ»¸öÊý¾ÝÊ±£¬·¢ËÍACK¸ø´Ó»ú
+//ï¿½ï¿½È¡ï¿½Ó»ï¿½Ò»ï¿½ï¿½ï¿½Ö½ï¿½ï¿½ï¿½ï¿½ï¿½Ö®ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½È¡ï¿½ï¿½Ò»ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ê±ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ACKï¿½ï¿½ï¿½Ó»ï¿½
 void I2c_Ack(void)
 {
 	I2c_Sda_0();		//ACK
@@ -182,7 +182,7 @@ void Pcf8563_Config(void)
 	Pcf8563_WriteByte(0x01,0x11);
 }
 
-//ÓÃÓÚÊ±ÖÓµÚÒ»´Î³õÊ¼»¯Ê±ÖÓÐ¾Æ¬£¬ÉèÖÃÊ±¼ä(Ö®ºó¾ÍÆÁ±Îµô¾ÍºÃ)
+//ï¿½ï¿½ï¿½ï¿½Ê±ï¿½Óµï¿½Ò»ï¿½Î³ï¿½Ê¼ï¿½ï¿½Ê±ï¿½ï¿½Ð¾Æ¬ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ê±ï¿½ï¿½(Ö®ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Îµï¿½ï¿½Íºï¿½)
 void Pcf8563_SetTime(void)
 {	
 	Pcf8563_WriteByte(0x08,setTime[0]);
@@ -221,17 +221,17 @@ void Pcf8563_GetTime(void)
 
 void Pcf8563_ShowTime(void)
 {
-	//Äê
+	//ï¿½ï¿½
 		OLED_ShowNum(5,0,time.year,4,16);
-	//ÔÂ
+	//ï¿½ï¿½
 		OLED_ShowNum(62,0,time.month,2,16);
-	//ÈÕ
+	//ï¿½ï¿½
 		OLED_ShowNum(99,0,time.day,2,16);
 	//Ê±
 		OLED_ShowNum(30,6,time.hour,2,16);
-	//·Ö
+	//ï¿½ï¿½
 		OLED_ShowNum(59,6,time.min,2,16);
-	//Ãë
+	//ï¿½ï¿½
 		OLED_ShowNum(86,6,time.sec,2,16);
 }
 

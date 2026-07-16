@@ -2,12 +2,12 @@
 #include "app_weather.h"
 #include "app_time.h"
 #include "app_settings.h"
+#include "app_net.h"
 #include "bsp_esp8266.h"
 #include "bsp_SysTick.h"
 #include "stdio.h"
 #include "string.h"
 #include "stdbool.h"
-#include "bsp_pcf8563.h"
 #include "stm32f10x_it.h"
 #include "oled.h"
 #include "bsp_key.h"
@@ -29,87 +29,104 @@ uint8_t         g_humidity      = 0;
 char            cStr[1500]      = {0};   /* shared HTTP buffer */
 uint32_t        g_ntp_parse_tick = 0;    /* time_i captured when NTP response parsed */
 
-/********************************** SoftRTC **********************************/
-static uint32_t g_rtc_last_tick = 0;
-uint16_t g_rtc_year = 2026;
+/********************************** DS1302 RTC (hardware clock — absolute authority) **********************************/
+uint16_t g_rtc_year = 2000;
 uint8_t  g_rtc_mon  = 1;
 uint8_t  g_rtc_day  = 1;
 uint8_t  g_rtc_hour = 0;
 uint8_t  g_rtc_min  = 0;
 uint8_t  g_rtc_sec  = 0;
 uint8_t  g_rtc_week = 0;
+uint8_t  g_rtc_valid = 0;   /* set to 1 after first successful NTP write to DS1302 */
 
-static uint8_t is_leap_year(uint16_t year)
+/* Read DS1302 → g_rtc_*, once per second (DS1302 updates at 1Hz, no point reading faster) */
+void RTC_Update(void)
 {
-    return (year % 4 == 0 && year % 100 != 0) || (year % 400 == 0);
-}
+    static uint32_t last_tick = 0;
+    u8 buf[8];
 
-static uint8_t days_in_month(uint16_t year, uint8_t month)
-{
-    const uint8_t days[] = {31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31};
-    if (month == 2 && is_leap_year(year)) return 29;
-    return days[month - 1];
-}
+    /* gate: only read once per second (time_i = 10ms units) */
+    if ((time_i - last_tick) < 100) return;
+    last_tick = time_i;
 
-void SoftRTC_Sync(uint16_t year, uint8_t mon, uint8_t day,
-                  uint8_t hour, uint8_t min, uint8_t sec, uint8_t week)
-{
-    g_rtc_year = year;
-    g_rtc_mon  = mon;
-    g_rtc_day  = day;
-    g_rtc_hour = hour;
-    g_rtc_min  = min;
-    g_rtc_sec  = sec;
-    g_rtc_week = week;
-    g_rtc_last_tick = time_i;
-    printf("SoftRTC Sync: %04d-%02d-%02d %02d:%02d:%02d Week%d\r\n",
-           year, mon, day, hour, min, sec, week);
-}
-
-void SoftRTC_Tick(void)
-{
-    uint32_t now = time_i;
-    while ((now - g_rtc_last_tick) >= 100) {
-        g_rtc_last_tick += 100;
-        g_rtc_sec++;
-        if (g_rtc_sec < 60) continue;
-        g_rtc_sec = 0;
-        g_rtc_min++;
-        if (g_rtc_min < 60) continue;
-        g_rtc_min = 0;
-        g_rtc_hour++;
-        if (g_rtc_hour < 24) continue;
-        g_rtc_hour = 0;
-        g_rtc_week++;
-        if (g_rtc_week >= 7) g_rtc_week = 0;
-        g_rtc_day++;
-        if (g_rtc_day <= days_in_month(g_rtc_year, g_rtc_mon)) continue;
-        g_rtc_day = 1;
-        g_rtc_mon++;
-        if (g_rtc_mon <= 12) continue;
-        g_rtc_mon = 1;
-        g_rtc_year++;
+    /* Read DS1302 via 8 single-byte reads */
+    if (!DS1302_Read_All(buf)) {
+        static u8 fail_reported = 0;
+        if (!fail_reported) {
+            printf("[RTC] DS1302 read FAILED (invalid BCD data)\r\n");
+            fail_reported = 1;
+        }
+        return;
     }
+
+    g_rtc_year = 2000 + ((buf[BUF_YR] >> 4) * 10 + (buf[BUF_YR] & 0x0F));
+    g_rtc_mon  = (buf[BUF_MON] >> 4) * 10 + (buf[BUF_MON] & 0x0F);
+    g_rtc_day  = (buf[BUF_DATE] >> 4) * 10 + (buf[BUF_DATE] & 0x0F);
+    g_rtc_hour = (buf[BUF_HR] >> 4) * 10 + (buf[BUF_HR] & 0x0F);
+    g_rtc_min  = (buf[BUF_MIN] >> 4) * 10 + (buf[BUF_MIN] & 0x0F);
+    g_rtc_sec  = (buf[BUF_SEC] >> 4) * 10 + (buf[BUF_SEC] & 0x0F);
+    g_rtc_week = buf[BUF_DAY] & 0x07;
 }
 
-/********************************** Debug Print **********************************/
+/* Debug: print display state — only when data actually changes */
 static void Dump_Display(void)
 {
-    printf("[Status] %04d-%02d-%02d %02d:%02d:%02d | Wk%d | WCode:%d | T:%dC H:%d%% | TH[T%d-%d H%d-%d]\r\n",
-           g_rtc_year, g_rtc_mon, g_rtc_day, g_rtc_hour, g_rtc_min, g_rtc_sec,
-           g_rtc_week, g_weather_code, g_temperature, g_humidity,
-           g_temp_low, g_temp_high, g_humi_low, g_humi_high);
+    static uint8_t  prev_sec  = 0xFF;
+    static uint8_t  prev_min  = 0xFF;
+    static uint8_t  prev_code = 0xFF;
+    static uint8_t  prev_temp = 0xFF;
+    static uint8_t  prev_humi = 0xFF;
+    static uint8_t  prev_valid = 0xFF;
+
+    /* humidity: only trigger on +/- 2% change to avoid 83<->84 noise */
+    if (prev_sec  == g_rtc_sec    &&
+        prev_min  == g_rtc_min    &&
+        prev_code == g_weather_code &&
+        prev_temp == g_temperature &&
+        (g_humidity <= prev_humi + 2 && g_humidity + 2 >= prev_humi) &&
+        prev_valid == g_rtc_valid)
+        return;
+
+    prev_sec  = g_rtc_sec;
+    prev_min  = g_rtc_min;
+    prev_code = g_weather_code;
+    prev_temp = g_temperature;
+    prev_humi = g_humidity;
+    prev_valid = g_rtc_valid;
+
+    printf("[RTC] %04d-%02d-%02d %02d:%02d:%02d Wk%d | WCode:%d T:%dC H:%d%% | v=%d\r\n",
+           g_rtc_year, g_rtc_mon, g_rtc_day,
+           g_rtc_hour, g_rtc_min, g_rtc_sec, g_rtc_week,
+           g_weather_code, g_temperature, g_humidity,
+           g_rtc_valid);
 }
 
 /********************************** DS1302 Diagnostic **********************************/
 static void DS1302_Diagnostic(void)
 {
-    u8 regs[8];
+    u8 regs[8], burst[8];
     u8 sec1, sec2;
     u8 old_val, test_val;
+    u8 i;
 
-    printf("\r\n========== DS1302 Diagnostic ==========\r\n");
-    printf("[1] Read all registers:\r\n");
+    printf("\r\n========== DS1302 Comprehensive Diagnostic ==========\r\n");
+
+    /* ---- Test A: Burst mode read ---- */
+    printf("[A] Burst mode read (0xFF cmd, 1 RST pulse):\r\n");
+    if (DS1302_Read_Burst(burst)) {
+        printf("    sec=0x%02x min=0x%02x hr=0x%02x date=0x%02x\r\n",
+               burst[0], burst[1], burst[2], burst[3]);
+        printf("    mon=0x%02x day=0x%02x yr=0x%02x ctrl=0x%02x -> VALID BCD\r\n",
+               burst[4], burst[5], burst[6], burst[7]);
+    } else {
+        printf("    Burst read returned INVALID BCD data\r\n");
+        printf("    Raw: 0x%02x 0x%02x 0x%02x 0x%02x 0x%02x 0x%02x 0x%02x 0x%02x\r\n",
+               burst[0], burst[1], burst[2], burst[3],
+               burst[4], burst[5], burst[6], burst[7]);
+    }
+
+    /* ---- Test B: Single-byte mode read (8 RST pulses) ---- */
+    printf("[B] Single-byte read (8 separate RST pulses):\r\n");
     regs[0] = DS1302_Read_Byte(ds1302_sec_add);
     regs[1] = DS1302_Read_Byte(ds1302_min_add);
     regs[2] = DS1302_Read_Byte(ds1302_hr_add);
@@ -118,142 +135,168 @@ static void DS1302_Diagnostic(void)
     regs[5] = DS1302_Read_Byte(ds1302_day_add);
     regs[6] = DS1302_Read_Byte(ds1302_year_add);
     regs[7] = DS1302_Read_Byte(ds1302_control_add);
-    printf("   sec=0x%02x min=0x%02x hr=0x%02x date=0x%02x mon=0x%02x day=0x%02x yr=0x%02x ctrl=0x%02x\r\n",
-           regs[0], regs[1], regs[2], regs[3], regs[4], regs[5], regs[6], regs[7]);
+    printf("    sec=0x%02x min=0x%02x hr=0x%02x date=0x%02x\r\n",
+           regs[0], regs[1], regs[2], regs[3]);
+    printf("    mon=0x%02x day=0x%02x yr=0x%02x ctrl=0x%02x\r\n",
+           regs[4], regs[5], regs[6], regs[7]);
 
-    printf("[2] Oscillator status (CH bit): ");
+    /* compare Burst vs single-byte */
+    printf("    -> Burst vs Single-byte match: ");
+    for (i = 0; i < 8; i++) {
+        if (burst[i] != regs[i]) break;
+    }
+    if (i == 8) printf("YES (all 8 regs identical)\r\n");
+    else        printf("NO (diff at reg %d: Burst=0x%02x Single=0x%02x)\r\n", i, burst[i], regs[i]);
+
+    /* ---- Test C: Oscillator status ---- */
+    printf("[C] Oscillator: ");
     if (regs[0] & 0x80)
         printf("STOPPED (CH=1)\r\n");
     else
         printf("RUNNING (CH=0)\r\n");
 
-    printf("[3] Year register R/W test:\r\n");
+    /* ---- Test D: Single-byte R/W test on each writable register ---- */
+    printf("[D] Single-byte write/read per register:\r\n");
+    /* temporarily disable WP */
     DS1302_Write_Byte(ds1302_control_add, 0x00);
+
+    /* test year */
     old_val = DS1302_Read_Byte(ds1302_year_add);
-    printf("   Current = 0x%02x (BCD %02x)\r\n", old_val, old_val);
     DS1302_Write_Byte(ds1302_year_add, 0x99);
     test_val = DS1302_Read_Byte(ds1302_year_add);
-    printf("   Write 0x99 -> Read = 0x%02x", test_val);
-    if (test_val == 0x99)
-        printf(" -> R/W OK\r\n");
-    else
-        printf(" -> R/W FAIL\r\n");
+    printf("    yr:  write 0x99 -> read 0x%02x %s\r\n", test_val, (test_val==0x99)?"OK":"FAIL");
     DS1302_Write_Byte(ds1302_year_add, old_val);
-    DS1302_Write_Byte(ds1302_control_add, 0x80);
 
-    printf("[4] Seconds ticking test:\r\n");
-    sec1 = DS1302_Read_Byte(ds1302_sec_add) & 0x7f;
-    printf("   Read1 = 0x%02x (BCD %02d)\r\n", sec1, (sec1>>4)*10 + (sec1&0x0f));
+    /* test date */
+    old_val = DS1302_Read_Byte(ds1302_date_add);
+    DS1302_Write_Byte(ds1302_date_add, 0x88);
+    test_val = DS1302_Read_Byte(ds1302_date_add);
+    printf("    date: write 0x88 -> read 0x%02x %s\r\n", test_val, (test_val==0x88)?"OK":"FAIL");
+    DS1302_Write_Byte(ds1302_date_add, old_val);
+
+    /* test ctrl */
+    DS1302_Write_Byte(ds1302_control_add, 0x80);
+    test_val = DS1302_Read_Byte(ds1302_control_add);
+    printf("    ctrl: write 0x80 -> read 0x%02x (expect 0x80) ", test_val);
+    printf("%s\r\n", (test_val==0x80)?"WP WORKS":"WP BUG?");
+
+    /* ---- Test E: Continuous Burst read stability ---- */
+    printf("[E] Burst read stability (5 reads, 200ms apart):\r\n");
+    for (i = 0; i < 5; i++) {
+        u8 tmp[8];
+        u8 ok = DS1302_Read_Burst(tmp);
+        printf("    #%d: sec=0x%02x min=0x%02x hr=0x%02x date=0x%02x mon=0x%02x day=0x%02x yr=0x%02x ctrl=0x%02x %s\r\n",
+                i+1, tmp[0], tmp[1], tmp[2], tmp[3], tmp[4], tmp[5], tmp[6], tmp[7],
+                ok ? "OK" : "INVALID");
+         Delay_ms(200);
+    }
+
+    /* ---- Test F: Ticking test (Burst mode) ---- */
+    printf("[F] Seconds ticking test (Burst mode, 1s apart):\r\n");
+    DS1302_Read_Burst(burst);
+    sec1 = burst[0] & 0x7F;
+    printf("    Read1 = 0x%02x (BCD %02d)\r\n", sec1, (sec1>>4)*10 + (sec1&0x0f));
     Delay_ms(1000);
-    sec2 = DS1302_Read_Byte(ds1302_sec_add) & 0x7f;
-    printf("   Read2 = 0x%02x (BCD %02d)\r\n", sec2, (sec2>>4)*10 + (sec2&0x0f));
-    if (sec1 != sec2)
-        printf("   Ticking -> Osc OK\r\n");
+    DS1302_Read_Burst(burst);
+    sec2 = burst[0] & 0x7F;
+    printf("    Read2 = 0x%02x (BCD %02d)\r\n", sec2, (sec2>>4)*10 + (sec2&0x0f));
+    if (sec1 != sec2 && sec2 > sec1)
+        printf("    Ticking OK (+%d sec in 1s)\r\n", sec2 - sec1);
+    else if (sec1 != sec2 && sec1 > sec2)
+        printf("    Ticking BUT went backwards (%d -> %d)\r\n", sec1, sec2);
     else
-        printf("   NOT ticking -> Osc may be stopped\r\n");
+        printf("    NOT ticking (same value)\r\n");
+
     printf("========== DS1302 Diagnostic End ==========\r\n\r\n");
 }
 
 /********************************** App_Init() **********************************/
 void App_Init(void)
 {
-    u8 time1[15];
+    u8 buf[8];
 
-    /* DS1302 init */
+    printf("\r\n=== [APP] App_Init start ===\r\n");
+
+    /* Step 1: DS1302 init — read existing time */
     DS1302_Diagnostic();
-    DS1302_Write_Byte(ds1302_control_add, 0x00);
-    DS1302_Write_Byte(ds1302_year_add, 0x27);
-    DS1302_Write_Byte(ds1302_control_add, 0x80);
-    DS1302_Get_Time(time1);
-    {
-        uint16_t y  = 2000 + time1[2]*10 + time1[3];
-        uint8_t  mo = time1[4]*10 + time1[5];
-        uint8_t  d  = time1[6]*10 + time1[7];
-        uint8_t  h  = time1[9]*10 + time1[10];
-        uint8_t  mi = time1[11]*10 + time1[12];
-        uint8_t  s  = time1[13]*10 + time1[14];
-        uint8_t  w  = time1[8];
-        SoftRTC_Sync(y, mo, d, h, mi, s, w);
-        printf("DS1302 init time: %04d-%02d-%02d %02d:%02d:%02d\r\n", y, mo, d, h, mi, s);
-    }
+    /* Read does not need WP disabled. DS1302 diagnostic already restored WP to 0x80. */
+    if (DS1302_Read_All(buf)) {
+        uint16_t y  = 2000 + ((buf[BUF_YR] >> 4) * 10 + (buf[BUF_YR] & 0x0F));
+        uint8_t  mo = (buf[BUF_MON] >> 4) * 10 + (buf[BUF_MON] & 0x0F);
+        uint8_t  d  = (buf[BUF_DATE] >> 4) * 10 + (buf[BUF_DATE] & 0x0F);
+        uint8_t  h  = (buf[BUF_HR] >> 4) * 10 + (buf[BUF_HR] & 0x0F);
+        uint8_t  mi = (buf[BUF_MIN] >> 4) * 10 + (buf[BUF_MIN] & 0x0F);
+        uint8_t  s  = (buf[BUF_SEC] >> 4) * 10 + (buf[BUF_SEC] & 0x0F);
+        uint8_t  w  = buf[BUF_DAY] & 0x07;
 
-    /* Show static UI, start WiFi connection */
+        /* check if DS1302 has valid data (ever been NTP-synced) */
+        if (mo >= 1 && mo <= 12 && d >= 1 && d <= 31 && y >= 2024) {
+            g_rtc_year  = y;  g_rtc_mon = mo; g_rtc_day = d;
+            g_rtc_hour  = h;  g_rtc_min = mi; g_rtc_sec = s;
+            g_rtc_week  = w;  g_rtc_valid = 1;
+            printf("[RTC] DS1302 boot: %04d-%02d-%02d %02d:%02d:%02d Wk%d (VALID)\r\n",
+                   y, mo, d, h, mi, s, w);
+        } else {
+            printf("[RTC] DS1302 boot: %04d-%02d-%02d %02d:%02d:%02d Wk%d (INVALID)\r\n",
+                   y, mo, d, h, mi, s, w);
+        }
+    }
+    /* DS1302 diagnostic already restored WP to 0x80. Our read did not disable WP. */
+
+    /* Step 2: Show main page — time area shows "----" if not synced */
     OLED_Clear();
     Index_Static();
-    printf("\r\nDS1302 read done, connecting WiFi...\r\n");
+    if (!g_rtc_valid) {
+        /* indicate DS1302 not synced: show dashes in time area */
+        OLED_ShowString(5,  0, "----", 16);
+        OLED_ShowString(62, 0, "--",   16);
+        OLED_ShowString(99, 0, "--",   16);
+        OLED_ShowString(30, 6, "--:--:--", 16);
+        printf("[RTC] OLED: showing '----' (DS1302 not synced)\r\n");
+    }
+    printf("[APP] Index_Static done, starting network...\r\n");
 
+    /* Step 3: Init keys and ESP8266 */
     KEY_Init();
     macESP8266_CH_ENABLE();
+
+    /* Force exit transparent mode */
+    macESP8266_Usart("+++");
+    Delay_ms(1500);
+    printf("[NET] +++ sent to exit transparent mode\r\n");
+
     ESP8266_AT_Test();
     ESP8266_Net_Mode_Choose(STA);
-    if (ESP8266_JoinAP(WIFI_SSID, WIFI_PASSWORD))
-    {
-        ESP8266_Enable_MultipleId(DISABLE);
-        g_net_state = NET_WIFI_OK;
-        printf("\r\nESP8266 connected\r\n");
-    }
-    else
-    {
-        g_net_state = NET_WIFI_FAIL;
-        printf("\r\nWiFi connect failed, will retry\r\n");
-    }
+    g_net_state = NET_WIFI_PENDING;
+    printf("[NET] Init done, state=%d (NET_WIFI_PENDING)\r\n", g_net_state);
     LED1 = 1;
-}
-
-/* ---- apply time compensation after NTP parse ---- */
-static void Time_Compensate(uint16_t *year, uint8_t *mon, uint8_t *day,
-                            uint8_t *hour, uint8_t *min, uint8_t *sec)
-{
-    uint32_t elapsed_sec = (time_i - g_ntp_parse_tick) / 100;  /* 10ms tick -> seconds */
-    uint32_t total_sec   = elapsed_sec + NTP_FIXED_OFFSET_SEC;
-    *sec += (uint8_t)total_sec;
-    while (*sec >= 60) { *sec -= 60; (*min)++; }
-    while (*min >= 60) { *min -= 60; (*hour)++; }
-    while (*hour >= 24) { *hour -= 24; (*day)++; }
-    printf("Time compensated: +%lu sec (dynamic +%lu, fixed +%d), now %04d-%02d-%02d %02d:%02d:%02d\r\n",
-           total_sec, elapsed_sec, NTP_FIXED_OFFSET_SEC, *year, *mon, *day, *hour, *min, *sec);
-}
-
-/* ---- parse BCD setTime[] and sync SoftRTC with compensation ---- */
-static void Time_Sync_From_NTP(void)
-{
-    uint16_t syear = 2000 + ((setTime[0] >> 4) * 10 + (setTime[0] & 0x0F));
-    uint8_t  smon  = ((setTime[1] >> 4) * 10 + (setTime[1] & 0x0F));
-    uint8_t  sday  = ((setTime[2] >> 4) * 10 + (setTime[2] & 0x0F));
-    uint8_t  shour = ((setTime[3] >> 4) * 10 + (setTime[3] & 0x0F));
-    uint8_t  smin  = ((setTime[4] >> 4) * 10 + (setTime[4] & 0x0F));
-    uint8_t  ssec  = ((setTime[5] >> 4) * 10 + (setTime[5] & 0x0F));
-
-    Time_Compensate(&syear, &smon, &sday, &shour, &smin, &ssec);
-    SoftRTC_Sync(syear, smon, sday, shour, smin, ssec, setTime[6]);
-    DS1302_Write_Time_8266();
-    printf("\r\nNTP sync done, DS1302 updated\r\n");
 }
 
 /********************************** App_Run() **********************************/
 void App_Run(void)
 {
-    uint32_t net_retry_tick = 0;
     uint32_t loop_tick      = 0;
-    uint8_t  key3_prev      = 1;   /* 1 = not pressed (pull-up) */
+    uint8_t  key_page_prev  = 0;   /* 0 = not pressed (normalized _RD macro) */
+
+    NetTask_Init();
 
     while (1)
     {
-        /* ---- KEY3 (PA8): edge-detect toggle main/settings (non-blocking) ---- */
+        /* ---- KEY_PAGE (PA8): edge-detect toggle main/settings (non-blocking) ---- */
         {
-            uint8_t key3_now = (GPIOA->IDR & GPIO_Pin_8) ? 1 : 0;
-            if (key3_prev == 1 && key3_now == 0)
+            uint8_t key_page_now = KEY_PAGE_RD;
+            if (key_page_prev == 0 && key_page_now == 1)
             {
-                /* debounce: only accept after 50ms quiet */
-                static uint32_t key3_debounce = 0;
-                if ((time_i - key3_debounce) > 50)
+                static uint32_t key_page_db = 0;
+                if ((time_i - key_page_db) > 50)
                 {
-                    key3_debounce = time_i;
+                    key_page_db = time_i;
                     if (g_page == PAGE_MAIN)
                     {
                         g_page = PAGE_SETTINGS;
                         g_set_mode = SET_NORMAL;
                         OLED_Clear();
+                        printf("[KEY] PAGE -> SETTINGS\r\n");
                     }
                     else
                     {
@@ -261,78 +304,62 @@ void App_Run(void)
                         g_set_mode = SET_NORMAL;
                         OLED_Clear();
                         Index_Static();
-                        Weather_Display(g_weather_code);   /* redraw cached weather, no re-fetch */
+                        Weather_Display(g_weather_code);
+                        printf("[KEY] PAGE -> MAIN\r\n");
                     }
                     LED1 = 1;
                 }
             }
-            key3_prev = key3_now;
+            key_page_prev = key_page_now;
         }
 
         /* ---- periodic tasks: run every 200ms (time_i is 10ms units) ---- */
         if ((time_i - loop_tick) < 20) continue;
         loop_tick = time_i;
 
-        /* SoftRTC tick: runs on every page (DS1302 is self-keeping) */
-        SoftRTC_Tick();
+        /* DS1302 RTC: read hardware clock via Burst (once per second internally) */
+        RTC_Update();
+
+        /* Network background task: advance one step per tick */
+        NetTask_Run();
 
         /* ===== Main Page ===== */
         if (g_page == PAGE_MAIN)
         {
-            /* Network state machine */
-            if (g_net_state == NET_WIFI_FAIL && (time_i - net_retry_tick) >= WIFI_RETRY_INTERVAL_TICK)
+            /* KEY_REFRESH: trigger background time+weather refresh (non-blocking) */
             {
-                net_retry_tick = time_i;
-                printf("\r\nRetrying WiFi...\r\n");
-                if (ESP8266_JoinAP(WIFI_SSID, WIFI_PASSWORD))
+                static uint8_t key_refresh_prev = 0;
+                uint8_t key_refresh_now = KEY_REFRESH_RD;
+                if (key_refresh_prev == 0 && key_refresh_now == 1)
                 {
-                    ESP8266_Enable_MultipleId(DISABLE);
-                    g_net_state = NET_WIFI_OK;
-                    printf("\r\nWiFi reconnected, fetching time\r\n");
+                    static uint32_t key_refresh_db = 0;
+                    if ((time_i - key_refresh_db) > 50) {
+                        key_refresh_db = time_i;
+                        g_net_manual_trigger = 1;
+                        printf("[KEY] REFRESH pressed, trigger net sync\r\n");
+                    }
                 }
-            }
-            if (g_net_state == NET_WIFI_OK)
-            {
-                g_net_state = NET_TIME_OK;
-                if (Time_NetSync() == 0)
-                {
-                    Time_Sync_From_NTP();
-                }
-            }
-            if (g_net_state == NET_TIME_OK)
-            {
-                g_net_state = NET_READY;
-                Weather_Fetch();
-                Weather_Display(g_weather_code);
-                printf("\r\nWeather fetch done\r\n");
-            }
-
-            /* KEY2: manual refresh time + weather */
-            if (Key_Scan(macKEY2_GPIO_PORT, macKEY2_GPIO_PIN) == KEY_ON)
-            {
-                Time_NetSync();
-                Time_Sync_From_NTP();
-                Weather_Fetch();
-                Weather_Display(g_weather_code);
+                key_refresh_prev = key_refresh_now;
             }
 
             /* DHT11 read (for alarm check only, OLED temp shows API weather) */
             DHT11_Read_Data(&g_temperature, &g_humidity);
 
-            /* Weekday display */
+            /* Weekday + weather temp display */
             Time_WeekdayDisplay(g_rtc_week);
 
-            /* OLED time display */
-            printf("Time: %04d-%02d-%02d %02d:%02d:%02d\r\n",
-                   g_rtc_year, g_rtc_mon, g_rtc_day, g_rtc_hour, g_rtc_min, g_rtc_sec);
+            /* OLED time display: show dashes if DS1302 never synced */
             Dump_Display();
-            OLED_ShowNum(5,  0, g_rtc_year/100,  2, 16);
-            OLED_ShowNum(21, 0, g_rtc_year%100,  2, 16);
-            OLED_ShowNum(62, 0, g_rtc_mon,       2, 16);
-            OLED_ShowNum(99, 0, g_rtc_day,       2, 16);
-            OLED_ShowNum(30, 6, g_rtc_hour,      2, 16);
-            OLED_ShowNum(59, 6, g_rtc_min,       2, 16);
-            OLED_ShowNum(86, 6, g_rtc_sec,       2, 16);
+            if (g_rtc_valid)
+            {
+                OLED_ShowNum(5,  0, g_rtc_year/100,  2, 16);
+                OLED_ShowNum(21, 0, g_rtc_year%100,  2, 16);
+                OLED_ShowNum(62, 0, g_rtc_mon,       2, 16);
+                OLED_ShowNum(99, 0, g_rtc_day,       2, 16);
+                OLED_ShowNum(30, 6, g_rtc_hour,      2, 16);
+                OLED_ShowNum(59, 6, g_rtc_min,       2, 16);
+                OLED_ShowNum(86, 6, g_rtc_sec,       2, 16);
+            }
 
             /* Alarm check */
             if ((g_temperature > g_temp_high || g_temperature < g_temp_low) ||
