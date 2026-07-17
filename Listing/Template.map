@@ -75,8 +75,8 @@ Section Cross References
     bsp_timbase.o(.text) refers to misc.o(.text) for NVIC_Init
     bsp_timbase.o(.text) refers to stm32f10x_rcc.o(.text) for RCC_APB1PeriphClockCmd
     bsp_timbase.o(.text) refers to stm32f10x_tim.o(.text) for TIM_TimeBaseInit
-    ds1302.o(.text) refers to stm32f10x_rcc.o(.text) for RCC_APB2PeriphClockCmd
     ds1302.o(.text) refers to stm32f10x_gpio.o(.text) for GPIO_Init
+    ds1302.o(.text) refers to stm32f10x_rcc.o(.text) for RCC_APB2PeriphClockCmd
     led.o(.text) refers to stm32f10x_rcc.o(.text) for RCC_APB2PeriphClockCmd
     led.o(.text) refers to stm32f10x_gpio.o(.text) for GPIO_Init
     sys.o(.text) refers to misc.o(.text) for NVIC_PriorityGroupConfig
@@ -85,10 +85,10 @@ Section Cross References
     dht11.o(.text) refers to stm32f10x_rcc.o(.text) for RCC_APB2PeriphClockCmd
     app.o(.text) refers to ds1302.o(.text) for DS1302_Read_All
     app.o(.text) refers to printf8.o(i.__0printf$8) for __2printf
+    app.o(.text) refers to bsp_systick.o(.text) for Delay_us
     app.o(.text) refers to stm32f10x_it.o(.data) for time_i
     app.o(.text) refers to app.o(.data) for last_tick
     app.o(.text) refers to app.o(.conststring) for .conststring
-    app.o(.text) refers to bsp_systick.o(.text) for Delay_us
     app.o(.text) refers to oled.o(.text) for OLED_Clear
     app.o(.text) refers to bsp_key.o(.text) for Index_Static
     app.o(.text) refers to app_settings.o(.text) for KEY_Init
@@ -463,31 +463,31 @@ Image Symbol Table
     ../clib/microlib/division.c              0x00000000   Number         0  uldiv.o ABSOLUTE
     ../clib/microlib/division.c              0x00000000   Number         0  uidiv.o ABSOLUTE
     ../clib/microlib/init/entry.s            0x00000000   Number         0  entry9a.o ABSOLUTE
-    ../clib/microlib/init/entry.s            0x00000000   Number         0  entry10a.o ABSOLUTE
-    ../clib/microlib/init/entry.s            0x00000000   Number         0  entry11a.o ABSOLUTE
-    ../clib/microlib/init/entry.s            0x00000000   Number         0  entry5.o ABSOLUTE
-    ../clib/microlib/init/entry.s            0x00000000   Number         0  entry10b.o ABSOLUTE
     ../clib/microlib/init/entry.s            0x00000000   Number         0  entry9b.o ABSOLUTE
+    ../clib/microlib/init/entry.s            0x00000000   Number         0  entry7a.o ABSOLUTE
+    ../clib/microlib/init/entry.s            0x00000000   Number         0  entry10b.o ABSOLUTE
+    ../clib/microlib/init/entry.s            0x00000000   Number         0  entry10a.o ABSOLUTE
     ../clib/microlib/init/entry.s            0x00000000   Number         0  entry11b.o ABSOLUTE
+    ../clib/microlib/init/entry.s            0x00000000   Number         0  entry11a.o ABSOLUTE
     ../clib/microlib/init/entry.s            0x00000000   Number         0  entry.o ABSOLUTE
     ../clib/microlib/init/entry.s            0x00000000   Number         0  entry2.o ABSOLUTE
-    ../clib/microlib/init/entry.s            0x00000000   Number         0  entry7a.o ABSOLUTE
+    ../clib/microlib/init/entry.s            0x00000000   Number         0  entry5.o ABSOLUTE
     ../clib/microlib/init/entry.s            0x00000000   Number         0  entry7b.o ABSOLUTE
     ../clib/microlib/init/entry.s            0x00000000   Number         0  entry8a.o ABSOLUTE
     ../clib/microlib/init/entry.s            0x00000000   Number         0  entry8b.o ABSOLUTE
     ../clib/microlib/longlong.c              0x00000000   Number         0  llshl.o ABSOLUTE
     ../clib/microlib/longlong.c              0x00000000   Number         0  llushr.o ABSOLUTE
     ../clib/microlib/longlong.c              0x00000000   Number         0  llsshr.o ABSOLUTE
+    ../clib/microlib/printf/printf.c         0x00000000   Number         0  printf5.o ABSOLUTE
+    ../clib/microlib/printf/printf.c         0x00000000   Number         0  printf4.o ABSOLUTE
+    ../clib/microlib/printf/printf.c         0x00000000   Number         0  printf8.o ABSOLUTE
+    ../clib/microlib/printf/printf.c         0x00000000   Number         0  printf7.o ABSOLUTE
+    ../clib/microlib/printf/printf.c         0x00000000   Number         0  printf6.o ABSOLUTE
     ../clib/microlib/printf/printf.c         0x00000000   Number         0  printfb.o ABSOLUTE
     ../clib/microlib/printf/printf.c         0x00000000   Number         0  printfa.o ABSOLUTE
     ../clib/microlib/printf/printf.c         0x00000000   Number         0  printf3.o ABSOLUTE
-    ../clib/microlib/printf/printf.c         0x00000000   Number         0  printf7.o ABSOLUTE
-    ../clib/microlib/printf/printf.c         0x00000000   Number         0  printf6.o ABSOLUTE
-    ../clib/microlib/printf/printf.c         0x00000000   Number         0  printf5.o ABSOLUTE
-    ../clib/microlib/printf/printf.c         0x00000000   Number         0  printf8.o ABSOLUTE
     ../clib/microlib/printf/printf.c         0x00000000   Number         0  printf2.o ABSOLUTE
     ../clib/microlib/printf/printf.c         0x00000000   Number         0  printf1.o ABSOLUTE
-    ../clib/microlib/printf/printf.c         0x00000000   Number         0  printf4.o ABSOLUTE
     ../clib/microlib/printf/printf.c         0x00000000   Number         0  printf0.o ABSOLUTE
     ../clib/microlib/printf/stubs.s          0x00000000   Number         0  stubs.o ABSOLUTE
     ../clib/microlib/stdio/streams.c         0x00000000   Number         0  stdout.o ABSOLUTE
@@ -593,82 +593,81 @@ Image Symbol Table
     BASIC_TIM_NVIC_Config                    0x08003065   Thumb Code    34  bsp_timbase.o(.text)
     BASIC_TIM_Mode_Config                    0x08003087   Thumb Code    62  bsp_timbase.o(.text)
     .text                                    0x080030d0   Section        0  ds1302.o(.text)
-    DS1302_Delay                             0x080030d1   Thumb Code    20  ds1302.o(.text)
-    DS1302_Read_Burst_NP                     0x080030e5   Thumb Code   236  ds1302.o(.text)
-    DS1302_Write_Burst_NP                    0x080031d1   Thumb Code   190  ds1302.o(.text)
-    DS1302_Write_Byte_NP                     0x0800328f   Thumb Code   168  ds1302.o(.text)
-    DS1302_Read_Byte_NP                      0x08003337   Thumb Code   216  ds1302.o(.text)
-    BCD_IsValid                              0x0800340f   Thumb Code    42  ds1302.o(.text)
-    Buf_IsValid                              0x08003439   Thumb Code   114  ds1302.o(.text)
-    __get_PRIMASK                            0x080036e5   Thumb Code     6  ds1302.o(.text)
-    __set_PRIMASK                            0x080036eb   Thumb Code     6  ds1302.o(.text)
-    .text                                    0x080036f0   Section        0  led.o(.text)
-    .text                                    0x08003728   Section        0  dht11.o(.text)
-    .text                                    0x080038e4   Section        0  app.o(.text)
-    Dump_Display                             0x080039cb   Thumb Code   214  app.o(.text)
-    DS1302_Diagnostic                        0x08003aa1   Thumb Code  1708  app.o(.text)
-    .text                                    0x08004914   Section        0  app_weather.o(.text)
-    .text                                    0x08004c44   Section        0  app_time.o(.text)
-    .text                                    0x08005028   Section        0  app_settings.o(.text)
-    Threshold_Adjust                         0x0800505f   Thumb Code   140  app_settings.o(.text)
-    .text                                    0x08005278   Section        0  app_net.o(.text)
-    Nb_Cmd_Send                              0x08005279   Thumb Code    74  app_net.o(.text)
-    Nb_Cmd_Check                             0x080052c3   Thumb Code    46  app_net.o(.text)
-    Time_Compensate                          0x080052f1   Thumb Code   118  app_net.o(.text)
-    Time_Sync_From_NTP                       0x08005367   Thumb Code   616  app_net.o(.text)
-    GetPending                               0x080055cf   Thumb Code    96  app_net.o(.text)
-    StepTimedOut                             0x0800562f   Thumb Code    24  app_net.o(.text)
-    .text                                    0x08006140   Section        0  memcpya.o(.text)
-    .text                                    0x08006164   Section        0  memseta.o(.text)
-    .text                                    0x08006188   Section        0  strstr.o(.text)
-    .text                                    0x080061ac   Section        0  strlen.o(.text)
-    .text                                    0x080061ba   Section        0  uidiv.o(.text)
-    .text                                    0x080061e6   Section        0  uldiv.o(.text)
-    .text                                    0x08006248   Section        0  iusefp.o(.text)
-    .text                                    0x08006248   Section        0  dadd.o(.text)
-    .text                                    0x08006396   Section        0  dmul.o(.text)
-    .text                                    0x0800647a   Section        0  ddiv.o(.text)
-    .text                                    0x08006558   Section        0  dfixul.o(.text)
-    .text                                    0x08006588   Section       48  cdrcmple.o(.text)
-    .text                                    0x080065b8   Section       36  init.o(.text)
-    .text                                    0x080065dc   Section        0  llshl.o(.text)
-    .text                                    0x080065fa   Section        0  llushr.o(.text)
-    .text                                    0x0800661a   Section        0  llsshr.o(.text)
-    .text                                    0x0800663e   Section        0  depilogue.o(.text)
-    .text                                    0x080066f8   Section        0  __dclz77c.o(.text)
-    i.__0printf$8                            0x08006758   Section        0  printf8.o(i.__0printf$8)
-    i.__0sprintf$8                           0x08006778   Section        0  printf8.o(i.__0sprintf$8)
-    i.__0vsprintf                            0x080067a0   Section        0  printfa.o(i.__0vsprintf)
-    i.__scatterload_copy                     0x080067c4   Section       14  handlers.o(i.__scatterload_copy)
-    i.__scatterload_null                     0x080067d2   Section        2  handlers.o(i.__scatterload_null)
-    i.__scatterload_zeroinit                 0x080067d4   Section       14  handlers.o(i.__scatterload_zeroinit)
-    i._fp_digits                             0x080067e4   Section        0  printfa.o(i._fp_digits)
-    _fp_digits                               0x080067e5   Thumb Code   366  printfa.o(i._fp_digits)
-    i._printf_core                           0x08006968   Section        0  printf8.o(i._printf_core)
-    _printf_core                             0x08006969   Thumb Code   996  printf8.o(i._printf_core)
-    i._printf_core                           0x08006d78   Section        0  printfa.o(i._printf_core)
-    _printf_core                             0x08006d79   Thumb Code  1744  printfa.o(i._printf_core)
-    i._printf_post_padding                   0x08007454   Section        0  printf8.o(i._printf_post_padding)
-    _printf_post_padding                     0x08007455   Thumb Code    36  printf8.o(i._printf_post_padding)
-    i._printf_post_padding                   0x08007478   Section        0  printfa.o(i._printf_post_padding)
-    _printf_post_padding                     0x08007479   Thumb Code    36  printfa.o(i._printf_post_padding)
-    i._printf_pre_padding                    0x0800749c   Section        0  printf8.o(i._printf_pre_padding)
-    _printf_pre_padding                      0x0800749d   Thumb Code    46  printf8.o(i._printf_pre_padding)
-    i._printf_pre_padding                    0x080074ca   Section        0  printfa.o(i._printf_pre_padding)
-    _printf_pre_padding                      0x080074cb   Thumb Code    46  printfa.o(i._printf_pre_padding)
-    i._sputc                                 0x080074f8   Section        0  printf8.o(i._sputc)
-    _sputc                                   0x080074f9   Thumb Code    10  printf8.o(i._sputc)
-    i._sputc                                 0x08007502   Section        0  printfa.o(i._sputc)
-    _sputc                                   0x08007503   Thumb Code    10  printfa.o(i._sputc)
-    .constdata                               0x0800750c   Section     2072  oled.o(.constdata)
-    .constdata                               0x08007d24   Section      160  app_weather.o(.constdata)
-    weather_table                            0x08007d24   Data         160  app_weather.o(.constdata)
-    .constdata                               0x08007dc4   Section        7  app_time.o(.constdata)
-    weekday_idx                              0x08007dc4   Data           7  app_time.o(.constdata)
-    .conststring                             0x08007dcc   Section      315  app.o(.conststring)
-    .conststring                             0x08007f08   Section      111  app_weather.o(.conststring)
-    .conststring                             0x08007f78   Section      100  app_time.o(.conststring)
-    .conststring                             0x08007fdc   Section      371  app_net.o(.conststring)
+    DATA_OUT                                 0x080030d1   Thumb Code    32  ds1302.o(.text)
+    DATA_IN                                  0x080030f1   Thumb Code    26  ds1302.o(.text)
+    delay_short                              0x0800310b   Thumb Code    22  ds1302.o(.text)
+    DS1302_Write_OneByte                     0x0800315b   Thumb Code    76  ds1302.o(.text)
+    DS1302_Write_Rig                         0x080031a7   Thumb Code    62  ds1302.o(.text)
+    DS1302_Read_Rig                          0x080031e5   Thumb Code   142  ds1302.o(.text)
+    __get_PRIMASK                            0x08003361   Thumb Code     6  ds1302.o(.text)
+    __set_PRIMASK                            0x08003367   Thumb Code     6  ds1302.o(.text)
+    .text                                    0x08003370   Section        0  led.o(.text)
+    .text                                    0x080033a8   Section        0  dht11.o(.text)
+    .text                                    0x08003564   Section        0  app.o(.text)
+    Dump_Display                             0x0800364b   Thumb Code   214  app.o(.text)
+    DS1302_Diagnostic                        0x08003721   Thumb Code   370  app.o(.text)
+    .text                                    0x08004230   Section        0  app_weather.o(.text)
+    .text                                    0x08004560   Section        0  app_time.o(.text)
+    .text                                    0x08004944   Section        0  app_settings.o(.text)
+    Threshold_Adjust                         0x0800497b   Thumb Code   140  app_settings.o(.text)
+    .text                                    0x08004b94   Section        0  app_net.o(.text)
+    Nb_Cmd_Send                              0x08004b95   Thumb Code    74  app_net.o(.text)
+    Nb_Cmd_Check                             0x08004bdf   Thumb Code    46  app_net.o(.text)
+    Time_Compensate                          0x08004c0d   Thumb Code   118  app_net.o(.text)
+    Time_Sync_From_NTP                       0x08004c83   Thumb Code   616  app_net.o(.text)
+    GetPending                               0x08004eeb   Thumb Code    96  app_net.o(.text)
+    StepTimedOut                             0x08004f4b   Thumb Code    24  app_net.o(.text)
+    .text                                    0x08005a5c   Section        0  memcpya.o(.text)
+    .text                                    0x08005a80   Section        0  memseta.o(.text)
+    .text                                    0x08005aa4   Section        0  strstr.o(.text)
+    .text                                    0x08005ac8   Section        0  strlen.o(.text)
+    .text                                    0x08005ad6   Section        0  uidiv.o(.text)
+    .text                                    0x08005b02   Section        0  uldiv.o(.text)
+    .text                                    0x08005b64   Section        0  iusefp.o(.text)
+    .text                                    0x08005b64   Section        0  dadd.o(.text)
+    .text                                    0x08005cb2   Section        0  dmul.o(.text)
+    .text                                    0x08005d96   Section        0  ddiv.o(.text)
+    .text                                    0x08005e74   Section        0  dfixul.o(.text)
+    .text                                    0x08005ea4   Section       48  cdrcmple.o(.text)
+    .text                                    0x08005ed4   Section       36  init.o(.text)
+    .text                                    0x08005ef8   Section        0  llshl.o(.text)
+    .text                                    0x08005f16   Section        0  llushr.o(.text)
+    .text                                    0x08005f36   Section        0  llsshr.o(.text)
+    .text                                    0x08005f5a   Section        0  depilogue.o(.text)
+    .text                                    0x08006014   Section        0  __dclz77c.o(.text)
+    i.__0printf$8                            0x08006074   Section        0  printf8.o(i.__0printf$8)
+    i.__0sprintf$8                           0x08006094   Section        0  printf8.o(i.__0sprintf$8)
+    i.__0vsprintf                            0x080060bc   Section        0  printfa.o(i.__0vsprintf)
+    i.__scatterload_copy                     0x080060e0   Section       14  handlers.o(i.__scatterload_copy)
+    i.__scatterload_null                     0x080060ee   Section        2  handlers.o(i.__scatterload_null)
+    i.__scatterload_zeroinit                 0x080060f0   Section       14  handlers.o(i.__scatterload_zeroinit)
+    i._fp_digits                             0x08006100   Section        0  printfa.o(i._fp_digits)
+    _fp_digits                               0x08006101   Thumb Code   366  printfa.o(i._fp_digits)
+    i._printf_core                           0x08006284   Section        0  printf8.o(i._printf_core)
+    _printf_core                             0x08006285   Thumb Code   996  printf8.o(i._printf_core)
+    i._printf_core                           0x08006694   Section        0  printfa.o(i._printf_core)
+    _printf_core                             0x08006695   Thumb Code  1744  printfa.o(i._printf_core)
+    i._printf_post_padding                   0x08006d70   Section        0  printf8.o(i._printf_post_padding)
+    _printf_post_padding                     0x08006d71   Thumb Code    36  printf8.o(i._printf_post_padding)
+    i._printf_post_padding                   0x08006d94   Section        0  printfa.o(i._printf_post_padding)
+    _printf_post_padding                     0x08006d95   Thumb Code    36  printfa.o(i._printf_post_padding)
+    i._printf_pre_padding                    0x08006db8   Section        0  printf8.o(i._printf_pre_padding)
+    _printf_pre_padding                      0x08006db9   Thumb Code    46  printf8.o(i._printf_pre_padding)
+    i._printf_pre_padding                    0x08006de6   Section        0  printfa.o(i._printf_pre_padding)
+    _printf_pre_padding                      0x08006de7   Thumb Code    46  printfa.o(i._printf_pre_padding)
+    i._sputc                                 0x08006e14   Section        0  printf8.o(i._sputc)
+    _sputc                                   0x08006e15   Thumb Code    10  printf8.o(i._sputc)
+    i._sputc                                 0x08006e1e   Section        0  printfa.o(i._sputc)
+    _sputc                                   0x08006e1f   Thumb Code    10  printfa.o(i._sputc)
+    .constdata                               0x08006e28   Section     2072  oled.o(.constdata)
+    .constdata                               0x08007640   Section      160  app_weather.o(.constdata)
+    weather_table                            0x08007640   Data         160  app_weather.o(.constdata)
+    .constdata                               0x080076e0   Section        7  app_time.o(.constdata)
+    weekday_idx                              0x080076e0   Data           7  app_time.o(.constdata)
+    .conststring                             0x080076e8   Section      142  app.o(.conststring)
+    .conststring                             0x08007778   Section      111  app_weather.o(.conststring)
+    .conststring                             0x080077e8   Section      100  app_time.o(.conststring)
+    .conststring                             0x0800784c   Section      371  app_net.o(.conststring)
     .data                                    0x20000000   Section       20  system_stm32f10x.o(.data)
     .data                                    0x20000014   Section       20  stm32f10x_rcc.o(.data)
     APBAHBPrescTable                         0x20000014   Data          16  stm32f10x_rcc.o(.data)
@@ -1050,88 +1049,86 @@ Image Symbol Table
     Index_Static                             0x08002efd   Thumb Code   126  bsp_key.o(.text)
     WIFI_Config_Show                         0x08002f7b   Thumb Code   224  bsp_key.o(.text)
     BASIC_TIM_Init                           0x080030c5   Thumb Code    12  bsp_timbase.o(.text)
-    DS1302_Init                              0x080034ab   Thumb Code    80  ds1302.o(.text)
-    DS1302_Write_Byte                        0x080034fb   Thumb Code    30  ds1302.o(.text)
-    DS1302_Read_Byte                         0x08003519   Thumb Code    30  ds1302.o(.text)
-    DS1302_Read_Burst                        0x08003537   Thumb Code    32  ds1302.o(.text)
-    DS1302_Write_Burst                       0x08003557   Thumb Code    26  ds1302.o(.text)
-    DS1302_Read_All                          0x08003571   Thumb Code   172  ds1302.o(.text)
-    DS1302_Write_All                         0x0800361d   Thumb Code   200  ds1302.o(.text)
-    Init_LEDpin                              0x080036f1   Thumb Code    50  led.o(.text)
-    DHT11_IO_OUT                             0x08003729   Thumb Code    32  dht11.o(.text)
-    DHT11_IO_IN                              0x08003749   Thumb Code    32  dht11.o(.text)
-    DHT11_Rst                                0x08003769   Thumb Code    36  dht11.o(.text)
-    DHT11_Check                              0x0800378d   Thumb Code    78  dht11.o(.text)
-    DHT11_Read_Bit                           0x080037db   Thumb Code    76  dht11.o(.text)
-    DHT11_Read_Byte                          0x08003827   Thumb Code    30  dht11.o(.text)
-    DHT11_Read_Data                          0x08003845   Thumb Code    88  dht11.o(.text)
-    DHT11_Init                               0x0800389d   Thumb Code    58  dht11.o(.text)
-    RTC_Update                               0x080038e5   Thumb Code   230  app.o(.text)
-    App_Init                                 0x0800414d   Thumb Code   432  app.o(.text)
-    App_Run                                  0x080042fd   Thumb Code  1496  app.o(.text)
-    Weather_Display                          0x08004915   Thumb Code    52  app_weather.o(.text)
-    Weather_Fetch                            0x08004949   Thumb Code   422  app_weather.o(.text)
-    c2d                                      0x08004c45   Thumb Code    54  app_time.o(.text)
-    atoi16                                   0x08004c7b   Thumb Code    32  app_time.o(.text)
-    Time_WeekdayDisplay                      0x08004c9b   Thumb Code    54  app_time.o(.text)
-    Time_NetSync                             0x08004cd1   Thumb Code   580  app_time.o(.text)
-    KEY_Init                                 0x08005029   Thumb Code    54  app_settings.o(.text)
-    Settings_Run                             0x080050eb   Thumb Code   326  app_settings.o(.text)
-    NetTask_Run                              0x08005647   Thumb Code  2440  app_net.o(.text)
-    NetTask_Init                             0x08005fcf   Thumb Code    16  app_net.o(.text)
-    __aeabi_memcpy                           0x08006141   Thumb Code    36  memcpya.o(.text)
-    __aeabi_memcpy4                          0x08006141   Thumb Code     0  memcpya.o(.text)
-    __aeabi_memcpy8                          0x08006141   Thumb Code     0  memcpya.o(.text)
-    __aeabi_memset                           0x08006165   Thumb Code    14  memseta.o(.text)
-    __aeabi_memset4                          0x08006165   Thumb Code     0  memseta.o(.text)
-    __aeabi_memset8                          0x08006165   Thumb Code     0  memseta.o(.text)
-    __aeabi_memclr                           0x08006173   Thumb Code     4  memseta.o(.text)
-    __aeabi_memclr4                          0x08006173   Thumb Code     0  memseta.o(.text)
-    __aeabi_memclr8                          0x08006173   Thumb Code     0  memseta.o(.text)
-    _memset$wrapper                          0x08006177   Thumb Code    18  memseta.o(.text)
-    strstr                                   0x08006189   Thumb Code    36  strstr.o(.text)
-    strlen                                   0x080061ad   Thumb Code    14  strlen.o(.text)
-    __aeabi_uidiv                            0x080061bb   Thumb Code     0  uidiv.o(.text)
-    __aeabi_uidivmod                         0x080061bb   Thumb Code    44  uidiv.o(.text)
-    __aeabi_uldivmod                         0x080061e7   Thumb Code    98  uldiv.o(.text)
-    __I$use$fp                               0x08006249   Thumb Code     0  iusefp.o(.text)
-    __aeabi_dadd                             0x08006249   Thumb Code   322  dadd.o(.text)
-    __aeabi_dsub                             0x0800638b   Thumb Code     6  dadd.o(.text)
-    __aeabi_drsub                            0x08006391   Thumb Code     6  dadd.o(.text)
-    __aeabi_dmul                             0x08006397   Thumb Code   228  dmul.o(.text)
-    __aeabi_ddiv                             0x0800647b   Thumb Code   222  ddiv.o(.text)
-    __aeabi_d2ulz                            0x08006559   Thumb Code    48  dfixul.o(.text)
-    __aeabi_cdrcmple                         0x08006589   Thumb Code    48  cdrcmple.o(.text)
-    __scatterload                            0x080065b9   Thumb Code    28  init.o(.text)
-    __scatterload_rt2                        0x080065b9   Thumb Code     0  init.o(.text)
-    __aeabi_llsl                             0x080065dd   Thumb Code    30  llshl.o(.text)
-    _ll_shift_l                              0x080065dd   Thumb Code     0  llshl.o(.text)
-    __aeabi_llsr                             0x080065fb   Thumb Code    32  llushr.o(.text)
-    _ll_ushift_r                             0x080065fb   Thumb Code     0  llushr.o(.text)
-    __aeabi_lasr                             0x0800661b   Thumb Code    36  llsshr.o(.text)
-    _ll_sshift_r                             0x0800661b   Thumb Code     0  llsshr.o(.text)
-    _double_round                            0x0800663f   Thumb Code    30  depilogue.o(.text)
-    _double_epilogue                         0x0800665d   Thumb Code   156  depilogue.o(.text)
-    __decompress                             0x080066f9   Thumb Code     0  __dclz77c.o(.text)
-    __decompress2                            0x080066f9   Thumb Code    94  __dclz77c.o(.text)
-    __0printf$8                              0x08006759   Thumb Code    22  printf8.o(i.__0printf$8)
-    __1printf$8                              0x08006759   Thumb Code     0  printf8.o(i.__0printf$8)
-    __2printf                                0x08006759   Thumb Code     0  printf8.o(i.__0printf$8)
-    __0sprintf$8                             0x08006779   Thumb Code    34  printf8.o(i.__0sprintf$8)
-    __1sprintf$8                             0x08006779   Thumb Code     0  printf8.o(i.__0sprintf$8)
-    __2sprintf                               0x08006779   Thumb Code     0  printf8.o(i.__0sprintf$8)
-    __0vsprintf                              0x080067a1   Thumb Code    30  printfa.o(i.__0vsprintf)
-    __1vsprintf                              0x080067a1   Thumb Code     0  printfa.o(i.__0vsprintf)
-    __2vsprintf                              0x080067a1   Thumb Code     0  printfa.o(i.__0vsprintf)
-    __c89vsprintf                            0x080067a1   Thumb Code     0  printfa.o(i.__0vsprintf)
-    vsprintf                                 0x080067a1   Thumb Code     0  printfa.o(i.__0vsprintf)
-    __scatterload_copy                       0x080067c5   Thumb Code    14  handlers.o(i.__scatterload_copy)
-    __scatterload_null                       0x080067d3   Thumb Code     2  handlers.o(i.__scatterload_null)
-    __scatterload_zeroinit                   0x080067d5   Thumb Code    14  handlers.o(i.__scatterload_zeroinit)
-    F6x8                                     0x0800750c   Data         552  oled.o(.constdata)
-    F8X16                                    0x08007734   Data        1520  oled.o(.constdata)
-    Region$$Table$$Base                      0x08008150   Number         0  anon$$obj.o(Region$$Table)
-    Region$$Table$$Limit                     0x08008170   Number         0  anon$$obj.o(Region$$Table)
+    DS1302_Init                              0x08003121   Thumb Code    58  ds1302.o(.text)
+    DS1302_Write_Byte                        0x08003273   Thumb Code    30  ds1302.o(.text)
+    DS1302_Read_Byte                         0x08003291   Thumb Code    32  ds1302.o(.text)
+    DS1302_Read_All                          0x080032b1   Thumb Code    82  ds1302.o(.text)
+    DS1302_Write_All                         0x08003303   Thumb Code    94  ds1302.o(.text)
+    Init_LEDpin                              0x08003371   Thumb Code    50  led.o(.text)
+    DHT11_IO_OUT                             0x080033a9   Thumb Code    32  dht11.o(.text)
+    DHT11_IO_IN                              0x080033c9   Thumb Code    32  dht11.o(.text)
+    DHT11_Rst                                0x080033e9   Thumb Code    36  dht11.o(.text)
+    DHT11_Check                              0x0800340d   Thumb Code    78  dht11.o(.text)
+    DHT11_Read_Bit                           0x0800345b   Thumb Code    76  dht11.o(.text)
+    DHT11_Read_Byte                          0x080034a7   Thumb Code    30  dht11.o(.text)
+    DHT11_Read_Data                          0x080034c5   Thumb Code    88  dht11.o(.text)
+    DHT11_Init                               0x0800351d   Thumb Code    58  dht11.o(.text)
+    RTC_Update                               0x08003565   Thumb Code   230  app.o(.text)
+    App_Init                                 0x08003893   Thumb Code  1266  app.o(.text)
+    App_Run                                  0x08003d85   Thumb Code  1192  app.o(.text)
+    Weather_Display                          0x08004231   Thumb Code    52  app_weather.o(.text)
+    Weather_Fetch                            0x08004265   Thumb Code   422  app_weather.o(.text)
+    c2d                                      0x08004561   Thumb Code    54  app_time.o(.text)
+    atoi16                                   0x08004597   Thumb Code    32  app_time.o(.text)
+    Time_WeekdayDisplay                      0x080045b7   Thumb Code    54  app_time.o(.text)
+    Time_NetSync                             0x080045ed   Thumb Code   580  app_time.o(.text)
+    KEY_Init                                 0x08004945   Thumb Code    54  app_settings.o(.text)
+    Settings_Run                             0x08004a07   Thumb Code   326  app_settings.o(.text)
+    NetTask_Run                              0x08004f63   Thumb Code  2440  app_net.o(.text)
+    NetTask_Init                             0x080058eb   Thumb Code    16  app_net.o(.text)
+    __aeabi_memcpy                           0x08005a5d   Thumb Code    36  memcpya.o(.text)
+    __aeabi_memcpy4                          0x08005a5d   Thumb Code     0  memcpya.o(.text)
+    __aeabi_memcpy8                          0x08005a5d   Thumb Code     0  memcpya.o(.text)
+    __aeabi_memset                           0x08005a81   Thumb Code    14  memseta.o(.text)
+    __aeabi_memset4                          0x08005a81   Thumb Code     0  memseta.o(.text)
+    __aeabi_memset8                          0x08005a81   Thumb Code     0  memseta.o(.text)
+    __aeabi_memclr                           0x08005a8f   Thumb Code     4  memseta.o(.text)
+    __aeabi_memclr4                          0x08005a8f   Thumb Code     0  memseta.o(.text)
+    __aeabi_memclr8                          0x08005a8f   Thumb Code     0  memseta.o(.text)
+    _memset$wrapper                          0x08005a93   Thumb Code    18  memseta.o(.text)
+    strstr                                   0x08005aa5   Thumb Code    36  strstr.o(.text)
+    strlen                                   0x08005ac9   Thumb Code    14  strlen.o(.text)
+    __aeabi_uidiv                            0x08005ad7   Thumb Code     0  uidiv.o(.text)
+    __aeabi_uidivmod                         0x08005ad7   Thumb Code    44  uidiv.o(.text)
+    __aeabi_uldivmod                         0x08005b03   Thumb Code    98  uldiv.o(.text)
+    __I$use$fp                               0x08005b65   Thumb Code     0  iusefp.o(.text)
+    __aeabi_dadd                             0x08005b65   Thumb Code   322  dadd.o(.text)
+    __aeabi_dsub                             0x08005ca7   Thumb Code     6  dadd.o(.text)
+    __aeabi_drsub                            0x08005cad   Thumb Code     6  dadd.o(.text)
+    __aeabi_dmul                             0x08005cb3   Thumb Code   228  dmul.o(.text)
+    __aeabi_ddiv                             0x08005d97   Thumb Code   222  ddiv.o(.text)
+    __aeabi_d2ulz                            0x08005e75   Thumb Code    48  dfixul.o(.text)
+    __aeabi_cdrcmple                         0x08005ea5   Thumb Code    48  cdrcmple.o(.text)
+    __scatterload                            0x08005ed5   Thumb Code    28  init.o(.text)
+    __scatterload_rt2                        0x08005ed5   Thumb Code     0  init.o(.text)
+    __aeabi_llsl                             0x08005ef9   Thumb Code    30  llshl.o(.text)
+    _ll_shift_l                              0x08005ef9   Thumb Code     0  llshl.o(.text)
+    __aeabi_llsr                             0x08005f17   Thumb Code    32  llushr.o(.text)
+    _ll_ushift_r                             0x08005f17   Thumb Code     0  llushr.o(.text)
+    __aeabi_lasr                             0x08005f37   Thumb Code    36  llsshr.o(.text)
+    _ll_sshift_r                             0x08005f37   Thumb Code     0  llsshr.o(.text)
+    _double_round                            0x08005f5b   Thumb Code    30  depilogue.o(.text)
+    _double_epilogue                         0x08005f79   Thumb Code   156  depilogue.o(.text)
+    __decompress                             0x08006015   Thumb Code     0  __dclz77c.o(.text)
+    __decompress2                            0x08006015   Thumb Code    94  __dclz77c.o(.text)
+    __0printf$8                              0x08006075   Thumb Code    22  printf8.o(i.__0printf$8)
+    __1printf$8                              0x08006075   Thumb Code     0  printf8.o(i.__0printf$8)
+    __2printf                                0x08006075   Thumb Code     0  printf8.o(i.__0printf$8)
+    __0sprintf$8                             0x08006095   Thumb Code    34  printf8.o(i.__0sprintf$8)
+    __1sprintf$8                             0x08006095   Thumb Code     0  printf8.o(i.__0sprintf$8)
+    __2sprintf                               0x08006095   Thumb Code     0  printf8.o(i.__0sprintf$8)
+    __0vsprintf                              0x080060bd   Thumb Code    30  printfa.o(i.__0vsprintf)
+    __1vsprintf                              0x080060bd   Thumb Code     0  printfa.o(i.__0vsprintf)
+    __2vsprintf                              0x080060bd   Thumb Code     0  printfa.o(i.__0vsprintf)
+    __c89vsprintf                            0x080060bd   Thumb Code     0  printfa.o(i.__0vsprintf)
+    vsprintf                                 0x080060bd   Thumb Code     0  printfa.o(i.__0vsprintf)
+    __scatterload_copy                       0x080060e1   Thumb Code    14  handlers.o(i.__scatterload_copy)
+    __scatterload_null                       0x080060ef   Thumb Code     2  handlers.o(i.__scatterload_null)
+    __scatterload_zeroinit                   0x080060f1   Thumb Code    14  handlers.o(i.__scatterload_zeroinit)
+    F6x8                                     0x08006e28   Data         552  oled.o(.constdata)
+    F8X16                                    0x08007050   Data        1520  oled.o(.constdata)
+    Region$$Table$$Base                      0x080079c0   Number         0  anon$$obj.o(Region$$Table)
+    Region$$Table$$Limit                     0x080079e0   Number         0  anon$$obj.o(Region$$Table)
     SystemCoreClock                          0x20000000   Data           4  system_stm32f10x.o(.data)
     AHBPrescTable                            0x20000004   Data          16  system_stm32f10x.o(.data)
     time_i                                   0x20000028   Data           4  stm32f10x_it.o(.data)
@@ -1172,22 +1169,22 @@ Memory Map of the image
 
   Image Entry point : 0x080000ed
 
-  Load Region LR_IROM1 (Base: 0x08000000, Size: 0x000095c8, Max: 0x00010000, ABSOLUTE, COMPRESSED[0x00008944])
+  Load Region LR_IROM1 (Base: 0x08000000, Size: 0x00008e38, Max: 0x00010000, ABSOLUTE, COMPRESSED[0x000081b4])
 
-    Execution Region ER_IROM1 (Exec base: 0x08000000, Load base: 0x08000000, Size: 0x00008170, Max: 0x00010000, ABSOLUTE)
+    Execution Region ER_IROM1 (Exec base: 0x08000000, Load base: 0x08000000, Size: 0x000079e0, Max: 0x00010000, ABSOLUTE)
 
     Exec Addr    Load Addr    Size         Type   Attr      Idx    E Section Name        Object
 
     0x08000000   0x08000000   0x000000ec   Data   RO            3    RESET               startup_stm32f10x_md.o
-    0x080000ec   0x080000ec   0x00000000   Code   RO          833  * .ARM.Collect$$$$00000000  mc_w.l(entry.o)
-    0x080000ec   0x080000ec   0x00000004   Code   RO         1107    .ARM.Collect$$$$00000001  mc_w.l(entry2.o)
-    0x080000f0   0x080000f0   0x00000004   Code   RO         1110    .ARM.Collect$$$$00000004  mc_w.l(entry5.o)
-    0x080000f4   0x080000f4   0x00000000   Code   RO         1112    .ARM.Collect$$$$00000008  mc_w.l(entry7b.o)
-    0x080000f4   0x080000f4   0x00000000   Code   RO         1114    .ARM.Collect$$$$0000000A  mc_w.l(entry8b.o)
-    0x080000f4   0x080000f4   0x00000008   Code   RO         1115    .ARM.Collect$$$$0000000B  mc_w.l(entry9a.o)
-    0x080000fc   0x080000fc   0x00000000   Code   RO         1117    .ARM.Collect$$$$0000000D  mc_w.l(entry10a.o)
-    0x080000fc   0x080000fc   0x00000000   Code   RO         1119    .ARM.Collect$$$$0000000F  mc_w.l(entry11a.o)
-    0x080000fc   0x080000fc   0x00000004   Code   RO         1108    .ARM.Collect$$$$00002712  mc_w.l(entry2.o)
+    0x080000ec   0x080000ec   0x00000000   Code   RO          837  * .ARM.Collect$$$$00000000  mc_w.l(entry.o)
+    0x080000ec   0x080000ec   0x00000004   Code   RO         1111    .ARM.Collect$$$$00000001  mc_w.l(entry2.o)
+    0x080000f0   0x080000f0   0x00000004   Code   RO         1114    .ARM.Collect$$$$00000004  mc_w.l(entry5.o)
+    0x080000f4   0x080000f4   0x00000000   Code   RO         1116    .ARM.Collect$$$$00000008  mc_w.l(entry7b.o)
+    0x080000f4   0x080000f4   0x00000000   Code   RO         1118    .ARM.Collect$$$$0000000A  mc_w.l(entry8b.o)
+    0x080000f4   0x080000f4   0x00000008   Code   RO         1119    .ARM.Collect$$$$0000000B  mc_w.l(entry9a.o)
+    0x080000fc   0x080000fc   0x00000000   Code   RO         1121    .ARM.Collect$$$$0000000D  mc_w.l(entry10a.o)
+    0x080000fc   0x080000fc   0x00000000   Code   RO         1123    .ARM.Collect$$$$0000000F  mc_w.l(entry11a.o)
+    0x080000fc   0x080000fc   0x00000004   Code   RO         1112    .ARM.Collect$$$$00002712  mc_w.l(entry2.o)
     0x08000100   0x08000100   0x00000024   Code   RO            4    .text               startup_stm32f10x_md.o
     0x08000124   0x08000124   0x000001e0   Code   RO           24    .text               system_stm32f10x.o
     0x08000304   0x08000304   0x000000dc   Code   RO           67    .text               misc.o
@@ -1205,64 +1202,64 @@ Memory Map of the image
     0x080028f8   0x080028f8   0x000005bc   Code   RO          575    .text               oled.o
     0x08002eb4   0x08002eb4   0x000001b0   Code   RO          617    .text               bsp_key.o
     0x08003064   0x08003064   0x0000006c   Code   RO          635    .text               bsp_timbase.o
-    0x080030d0   0x080030d0   0x00000620   Code   RO          647    .text               ds1302.o
-    0x080036f0   0x080036f0   0x00000038   Code   RO          666    .text               led.o
-    0x08003728   0x08003728   0x000001bc   Code   RO          690    .text               dht11.o
-    0x080038e4   0x080038e4   0x00001030   Code   RO          702    .text               app.o
-    0x08004914   0x08004914   0x00000330   Code   RO          744    .text               app_weather.o
-    0x08004c44   0x08004c44   0x000003e4   Code   RO          769    .text               app_time.o
-    0x08005028   0x08005028   0x00000250   Code   RO          792    .text               app_settings.o
-    0x08005278   0x08005278   0x00000ec8   Code   RO          809    .text               app_net.o
-    0x08006140   0x08006140   0x00000024   Code   RO          836    .text               mc_w.l(memcpya.o)
-    0x08006164   0x08006164   0x00000024   Code   RO          838    .text               mc_w.l(memseta.o)
-    0x08006188   0x08006188   0x00000024   Code   RO          840    .text               mc_w.l(strstr.o)
-    0x080061ac   0x080061ac   0x0000000e   Code   RO          842    .text               mc_w.l(strlen.o)
-    0x080061ba   0x080061ba   0x0000002c   Code   RO         1122    .text               mc_w.l(uidiv.o)
-    0x080061e6   0x080061e6   0x00000062   Code   RO         1124    .text               mc_w.l(uldiv.o)
-    0x08006248   0x08006248   0x00000000   Code   RO         1126    .text               mc_w.l(iusefp.o)
-    0x08006248   0x08006248   0x0000014e   Code   RO         1127    .text               mf_w.l(dadd.o)
-    0x08006396   0x08006396   0x000000e4   Code   RO         1129    .text               mf_w.l(dmul.o)
-    0x0800647a   0x0800647a   0x000000de   Code   RO         1131    .text               mf_w.l(ddiv.o)
-    0x08006558   0x08006558   0x00000030   Code   RO         1133    .text               mf_w.l(dfixul.o)
-    0x08006588   0x08006588   0x00000030   Code   RO         1135    .text               mf_w.l(cdrcmple.o)
-    0x080065b8   0x080065b8   0x00000024   Code   RO         1137    .text               mc_w.l(init.o)
-    0x080065dc   0x080065dc   0x0000001e   Code   RO         1139    .text               mc_w.l(llshl.o)
-    0x080065fa   0x080065fa   0x00000020   Code   RO         1141    .text               mc_w.l(llushr.o)
-    0x0800661a   0x0800661a   0x00000024   Code   RO         1143    .text               mc_w.l(llsshr.o)
-    0x0800663e   0x0800663e   0x000000ba   Code   RO         1145    .text               mf_w.l(depilogue.o)
-    0x080066f8   0x080066f8   0x0000005e   Code   RO         1155    .text               mc_w.l(__dclz77c.o)
-    0x08006756   0x08006756   0x00000002   PAD
-    0x08006758   0x08006758   0x00000020   Code   RO         1053    i.__0printf$8       mc_w.l(printf8.o)
-    0x08006778   0x08006778   0x00000028   Code   RO         1055    i.__0sprintf$8      mc_w.l(printf8.o)
-    0x080067a0   0x080067a0   0x00000024   Code   RO         1085    i.__0vsprintf       mc_w.l(printfa.o)
-    0x080067c4   0x080067c4   0x0000000e   Code   RO         1149    i.__scatterload_copy  mc_w.l(handlers.o)
-    0x080067d2   0x080067d2   0x00000002   Code   RO         1150    i.__scatterload_null  mc_w.l(handlers.o)
-    0x080067d4   0x080067d4   0x0000000e   Code   RO         1151    i.__scatterload_zeroinit  mc_w.l(handlers.o)
-    0x080067e2   0x080067e2   0x00000002   PAD
-    0x080067e4   0x080067e4   0x00000184   Code   RO         1086    i._fp_digits        mc_w.l(printfa.o)
-    0x08006968   0x08006968   0x00000410   Code   RO         1060    i._printf_core      mc_w.l(printf8.o)
-    0x08006d78   0x08006d78   0x000006dc   Code   RO         1087    i._printf_core      mc_w.l(printfa.o)
-    0x08007454   0x08007454   0x00000024   Code   RO         1061    i._printf_post_padding  mc_w.l(printf8.o)
-    0x08007478   0x08007478   0x00000024   Code   RO         1088    i._printf_post_padding  mc_w.l(printfa.o)
-    0x0800749c   0x0800749c   0x0000002e   Code   RO         1062    i._printf_pre_padding  mc_w.l(printf8.o)
-    0x080074ca   0x080074ca   0x0000002e   Code   RO         1089    i._printf_pre_padding  mc_w.l(printfa.o)
-    0x080074f8   0x080074f8   0x0000000a   Code   RO         1064    i._sputc            mc_w.l(printf8.o)
-    0x08007502   0x08007502   0x0000000a   Code   RO         1091    i._sputc            mc_w.l(printfa.o)
-    0x0800750c   0x0800750c   0x00000818   Data   RO          576    .constdata          oled.o
-    0x08007d24   0x08007d24   0x000000a0   Data   RO          745    .constdata          app_weather.o
-    0x08007dc4   0x08007dc4   0x00000007   Data   RO          770    .constdata          app_time.o
-    0x08007dcb   0x08007dcb   0x00000001   PAD
-    0x08007dcc   0x08007dcc   0x0000013b   Data   RO          704    .conststring        app.o
-    0x08007f07   0x08007f07   0x00000001   PAD
-    0x08007f08   0x08007f08   0x0000006f   Data   RO          746    .conststring        app_weather.o
-    0x08007f77   0x08007f77   0x00000001   PAD
-    0x08007f78   0x08007f78   0x00000064   Data   RO          771    .conststring        app_time.o
-    0x08007fdc   0x08007fdc   0x00000173   Data   RO          810    .conststring        app_net.o
-    0x0800814f   0x0800814f   0x00000001   PAD
-    0x08008150   0x08008150   0x00000020   Data   RO         1147    Region$$Table       anon$$obj.o
+    0x080030d0   0x080030d0   0x000002a0   Code   RO          647    .text               ds1302.o
+    0x08003370   0x08003370   0x00000038   Code   RO          666    .text               led.o
+    0x080033a8   0x080033a8   0x000001bc   Code   RO          690    .text               dht11.o
+    0x08003564   0x08003564   0x00000ccc   Code   RO          702    .text               app.o
+    0x08004230   0x08004230   0x00000330   Code   RO          744    .text               app_weather.o
+    0x08004560   0x08004560   0x000003e4   Code   RO          769    .text               app_time.o
+    0x08004944   0x08004944   0x00000250   Code   RO          796    .text               app_settings.o
+    0x08004b94   0x08004b94   0x00000ec8   Code   RO          813    .text               app_net.o
+    0x08005a5c   0x08005a5c   0x00000024   Code   RO          840    .text               mc_w.l(memcpya.o)
+    0x08005a80   0x08005a80   0x00000024   Code   RO          842    .text               mc_w.l(memseta.o)
+    0x08005aa4   0x08005aa4   0x00000024   Code   RO          844    .text               mc_w.l(strstr.o)
+    0x08005ac8   0x08005ac8   0x0000000e   Code   RO          846    .text               mc_w.l(strlen.o)
+    0x08005ad6   0x08005ad6   0x0000002c   Code   RO         1126    .text               mc_w.l(uidiv.o)
+    0x08005b02   0x08005b02   0x00000062   Code   RO         1128    .text               mc_w.l(uldiv.o)
+    0x08005b64   0x08005b64   0x00000000   Code   RO         1130    .text               mc_w.l(iusefp.o)
+    0x08005b64   0x08005b64   0x0000014e   Code   RO         1131    .text               mf_w.l(dadd.o)
+    0x08005cb2   0x08005cb2   0x000000e4   Code   RO         1133    .text               mf_w.l(dmul.o)
+    0x08005d96   0x08005d96   0x000000de   Code   RO         1135    .text               mf_w.l(ddiv.o)
+    0x08005e74   0x08005e74   0x00000030   Code   RO         1137    .text               mf_w.l(dfixul.o)
+    0x08005ea4   0x08005ea4   0x00000030   Code   RO         1139    .text               mf_w.l(cdrcmple.o)
+    0x08005ed4   0x08005ed4   0x00000024   Code   RO         1141    .text               mc_w.l(init.o)
+    0x08005ef8   0x08005ef8   0x0000001e   Code   RO         1143    .text               mc_w.l(llshl.o)
+    0x08005f16   0x08005f16   0x00000020   Code   RO         1145    .text               mc_w.l(llushr.o)
+    0x08005f36   0x08005f36   0x00000024   Code   RO         1147    .text               mc_w.l(llsshr.o)
+    0x08005f5a   0x08005f5a   0x000000ba   Code   RO         1149    .text               mf_w.l(depilogue.o)
+    0x08006014   0x08006014   0x0000005e   Code   RO         1159    .text               mc_w.l(__dclz77c.o)
+    0x08006072   0x08006072   0x00000002   PAD
+    0x08006074   0x08006074   0x00000020   Code   RO         1057    i.__0printf$8       mc_w.l(printf8.o)
+    0x08006094   0x08006094   0x00000028   Code   RO         1059    i.__0sprintf$8      mc_w.l(printf8.o)
+    0x080060bc   0x080060bc   0x00000024   Code   RO         1089    i.__0vsprintf       mc_w.l(printfa.o)
+    0x080060e0   0x080060e0   0x0000000e   Code   RO         1153    i.__scatterload_copy  mc_w.l(handlers.o)
+    0x080060ee   0x080060ee   0x00000002   Code   RO         1154    i.__scatterload_null  mc_w.l(handlers.o)
+    0x080060f0   0x080060f0   0x0000000e   Code   RO         1155    i.__scatterload_zeroinit  mc_w.l(handlers.o)
+    0x080060fe   0x080060fe   0x00000002   PAD
+    0x08006100   0x08006100   0x00000184   Code   RO         1090    i._fp_digits        mc_w.l(printfa.o)
+    0x08006284   0x08006284   0x00000410   Code   RO         1064    i._printf_core      mc_w.l(printf8.o)
+    0x08006694   0x08006694   0x000006dc   Code   RO         1091    i._printf_core      mc_w.l(printfa.o)
+    0x08006d70   0x08006d70   0x00000024   Code   RO         1065    i._printf_post_padding  mc_w.l(printf8.o)
+    0x08006d94   0x08006d94   0x00000024   Code   RO         1092    i._printf_post_padding  mc_w.l(printfa.o)
+    0x08006db8   0x08006db8   0x0000002e   Code   RO         1066    i._printf_pre_padding  mc_w.l(printf8.o)
+    0x08006de6   0x08006de6   0x0000002e   Code   RO         1093    i._printf_pre_padding  mc_w.l(printfa.o)
+    0x08006e14   0x08006e14   0x0000000a   Code   RO         1068    i._sputc            mc_w.l(printf8.o)
+    0x08006e1e   0x08006e1e   0x0000000a   Code   RO         1095    i._sputc            mc_w.l(printfa.o)
+    0x08006e28   0x08006e28   0x00000818   Data   RO          576    .constdata          oled.o
+    0x08007640   0x08007640   0x000000a0   Data   RO          745    .constdata          app_weather.o
+    0x080076e0   0x080076e0   0x00000007   Data   RO          770    .constdata          app_time.o
+    0x080076e7   0x080076e7   0x00000001   PAD
+    0x080076e8   0x080076e8   0x0000008e   Data   RO          704    .conststring        app.o
+    0x08007776   0x08007776   0x00000002   PAD
+    0x08007778   0x08007778   0x0000006f   Data   RO          746    .conststring        app_weather.o
+    0x080077e7   0x080077e7   0x00000001   PAD
+    0x080077e8   0x080077e8   0x00000064   Data   RO          771    .conststring        app_time.o
+    0x0800784c   0x0800784c   0x00000173   Data   RO          814    .conststring        app_net.o
+    0x080079bf   0x080079bf   0x00000001   PAD
+    0x080079c0   0x080079c0   0x00000020   Data   RO         1151    Region$$Table       anon$$obj.o
 
 
-    Execution Region RW_IRAM1 (Exec base: 0x20000000, Load base: 0x08008170, Size: 0x00002238, Max: 0x00005000, ABSOLUTE, COMPRESSED[0x000007d4])
+    Execution Region RW_IRAM1 (Exec base: 0x20000000, Load base: 0x080079e0, Size: 0x00002238, Max: 0x00005000, ABSOLUTE, COMPRESSED[0x000007d4])
 
     Exec Addr    Load Addr    Size         Type   Attr      Idx    E Section Name        Object
 
@@ -1276,10 +1273,10 @@ Memory Map of the image
     0x200013f8   COMPRESSED   0x00000034   Data   RW          705    .data               app.o
     0x2000142c   COMPRESSED   0x00000001   Data   RW          747    .data               app_weather.o
     0x2000142d   COMPRESSED   0x00000003   PAD
-    0x20001430   COMPRESSED   0x00000011   Data   RW          793    .data               app_settings.o
+    0x20001430   COMPRESSED   0x00000011   Data   RW          797    .data               app_settings.o
     0x20001441   COMPRESSED   0x00000003   PAD
-    0x20001444   COMPRESSED   0x00000010   Data   RW          811    .data               app_net.o
-    0x20001454   COMPRESSED   0x00000004   Data   RW         1121    .data               mc_w.l(stdout.o)
+    0x20001444   COMPRESSED   0x00000010   Data   RW          815    .data               app_net.o
+    0x20001454   COMPRESSED   0x00000004   Data   RW         1125    .data               mc_w.l(stdout.o)
     0x20001458        -       0x00000402   Zero   RW          531    .bss                bsp_esp8266.o
     0x2000185a        -       0x000005dc   Zero   RW          703    .bss                app.o
     0x20001e36   COMPRESSED   0x00000002   PAD
@@ -1293,7 +1290,7 @@ Image component sizes
 
       Code (inc. data)   RO Data    RW Data    ZI Data      Debug   Object Name
 
-      4144       1824        315         52       1500       5460   app.o
+      3276       1338        142         52       1500       5132   app.o
       3784       1192        371         16          0       6024   app_net.o
        592         78          0         17          0       1677   app_settings.o
        996        276        107          0          0       2852   app_time.o
@@ -1306,7 +1303,7 @@ Image component sizes
        360          0          0          0          0       2315   common.o
          0          0          0          0          0       4508   core_cm3.o
        444         14          0          0          0       2403   dht11.o
-      1568         12          0          7          0      20500   ds1302.o
+       672          4          0          7          0      18787   ds1302.o
         56          6          0          0          0        470   led.o
        116         28          0          0          0       1731   main.o
        220         22          0          0          0       1805   misc.o
@@ -1321,9 +1318,9 @@ Image component sizes
          0          0          0          1          0        514   test.o
 
     ----------------------------------------------------------------------
-     24640       4638       3408       5204       3552     385148   Object Totals
+     22876       4144       3236       5204       3552     383107   Object Totals
          0          0         32          0          0          0   (incl. Generated)
-         2          0          4          6          2          0   (incl. Padding)
+         2          0          5          6          2          0   (incl. Padding)
 
     ----------------------------------------------------------------------
 
@@ -1381,15 +1378,15 @@ Image component sizes
 
       Code (inc. data)   RO Data    RW Data    ZI Data      Debug   
 
-     29728       4800       3408       5208       3552     384756   Grand Totals
-     29728       4800       3408       2004       3552     384756   ELF Image Totals (compressed)
-     29728       4800       3408       2004          0          0   ROM Totals
+     27964       4306       3236       5208       3552     382715   Grand Totals
+     27964       4306       3236       2004       3552     382715   ELF Image Totals (compressed)
+     27964       4306       3236       2004          0          0   ROM Totals
 
 ==============================================================================
 
-    Total RO  Size (Code + RO Data)                33136 (  32.36kB)
+    Total RO  Size (Code + RO Data)                31200 (  30.47kB)
     Total RW  Size (RW Data + ZI Data)              8760 (   8.55kB)
-    Total ROM Size (Code + RO Data + RW Data)      35140 (  34.32kB)
+    Total ROM Size (Code + RO Data + RW Data)      33204 (  32.43kB)
 
 ==============================================================================
 

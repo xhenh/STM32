@@ -1,301 +1,154 @@
 
-[01:35:50.249] 
-[01:35:50.260] Welcome!
-[01:35:50.262] 
-[01:35:50.293] === [APP] App_Init start ===
-[01:35:50.295] 
-[01:35:50.352] ========== DS1302 Comprehensive Diagnostic ==========
-[01:35:50.400] [A] Burst mode read (0xFF cmd, 1 RST pulse):
-[01:35:50.446]     Burst read returned INVALID BCD data
-[01:35:50.497]     Raw: 0xe8 0xa1 0x01 0xab 0x7d 0xc9 0xb5 0xbc
-[01:35:50.547] [B] Single-byte read (8 separate RST pulses):
-[01:35:50.593]     sec=0x47 min=0x35 hr=0x01 date=0x17
-[01:35:50.636]     mon=0x07 day=0x05 yr=0x13 ctrl=0x40
-[01:35:50.718]     -> Burst vs Single-byte match: NO (diff at reg 
-[01:35:50.718] 0: Burst=0xe8 Single=0x47)
-[01:35:50.751] [C] Oscillator: RUNNING (CH=0)
-[01:35:50.795] [D] Single-byte write/read per register:
-[01:35:50.835]     yr:  write 0x99 -> read 0x99 OK
-[01:35:50.878]     date: write 0x88 -> read 0x04 FAIL
-[01:35:50.939]     ctrl: write 0x80 -> read 0x40 (expect 0x80) WP BUG?
-[01:35:50.990] [E] Burst read stability (5 reads, 200ms apart):
-[01:35:51.084]     #1: sec=0xe8 min=0xa1 hr=0x01 date=0xab mon=0x7d day=0xc9 yr=0xb5 ctrl=0xbc INVALID
-[01:35:51.378]     #2: sec=0xe8 min=0xa1 hr=0x01 date=0xab mon=0x7d day=0xc9 yr=0xb5 ctrl=0xbc INVALID
-[01:35:51.673]     #3: sec=0xe8 min=0xa1 hr=0x01 date=0xab mon=0x7d day=0xc9 yr=0xb5 ctrl=0xbc INVALID
-[01:35:51.966]     #4: sec=0xe8 min=0xa1 hr=0x01 date=0xab mon=0x7d day=0xc9 yr=0xb5 ctrl=0xbc INVALID
-[01:35:52.260]     #5: sec=0xe8 min=0xa1 hr=0x01 date=0xab mon=0x7d day=0xc9 yr=0xb5 ctrl=0xbc INVALID
-[01:35:52.512] [F] Seconds ticking test (Burst mode, 1s apart):
-[01:35:52.541]     Read1 = 0x68 (BCD 68)
-[01:35:53.571]     Read2 = 0x68 (BCD 68)
-[01:35:53.602]     NOT ticking (same value)
-[01:35:53.650] ========== DS1302 Diagnostic End ==========
-[01:35:53.651] 
-[01:35:53.712] [RTC] DS1302 boot: 2013-07-17 01:3
-[01:35:53.712] 5:28 Wk5 (INVALID)
-[01:35:54.243] [RTC] OLED: showing '----' (DS1302 not synced)
-[01:35:54.290] [APP] Index_Static done, starting network...
-[01:35:55.833] [NET] +++ sent to exit transparent mode
-[01:35:57.338] AT
-[01:35:57.340] 
-[01:35:57.345] OK
-[01:35:59.859] AT+CWMODE=1
-[01:35:59.861] 
-[01:35:59.865] OK
-[01:35:59.912] [NET] Init done, state=1 (NET_WIFI_PENDING)
-[01:35:59.918] 
-[01:35:59.944] [NET] T1 start, state=1
-[01:35:59.992] [NET] AT-> AT+CWJAP="CMCC-69af","v7Xmc5Vs"
-[01:36:00.109] [RTC] 2013-07-17 01:35:57 Wk5 | WCode:99 T:27C 
-[01:36:00.109] H:66% | v=0
-[01:36:01.033] [RTC] 2013-07-17 01:35:32 Wk5 | WCode:99 T:27C 
-[01:36:01.033] H:66% | v=0
-[01:36:02.032] [RTC] 2013-07-17 01:35:59 Wk5 | WCode:99 T:27C 
-[01:36:02.032] H:66% | v=0
-[01:36:02.962] [RTC] DS1302 read FAILED (invalid BCD data)
-[01:36:05.149] [NET] AT<- found "OK" (40 bytes rx)
-[01:36:05.663] AT+CIPMUX=0
-[01:36:05.665] 
-[01:36:05.670] OK
-[01:36:05.672] 
-[01:36:05.705] [NET] WiFi connected, state->3
-[01:36:05.761] 
-[01:36:05.788] [NET] T2 start, state=3
-[01:36:05.843] [NET] AT-> AT+CIPSTART="TCP","api.nowapi.com",80
-[01:36:05.999] [NET] AT<- found "CONNECT" (55 bytes rx)
-[01:36:06.048] [NET] TCP connected, entering transparent mode
-[01:36:06.178] [NET] AT-> AT+CIPMODE=1
-[01:36:06.389] [NET] AT<- found "OK" (21 bytes rx)
-[01:36:06.575] [NET] AT-> AT+CIPSEND
-[01:36:06.787] [NET] AT<- found ">" (22 bytes rx)
-[01:36:06.991] [NET] HTTP GET TIME sent
-[01:36:07.194] [NET] AT<- found "week_4" (236 bytes rx)
-[01:36:07.238] [NET] HTTP response received (236 bytes)
-[01:36:07.428] [NET] NTP parsed setTime: Y=0x26 M=0x07 D=0x17 H=0x01 Mi=0x35 S=0x58 Wk=5
-[01:36:07.536] [NET] NTP raw[236]: {"success":"1","result":{"timestamp":"1784223358","timestamp_ms
-[01:36:07.536] ":"1784223358048"
-[01:36:08.624] [NET] +++ sent, exiting transparent mode
-[01:36:09.207] [NET] AT-> AT+CIPCLOSE
-[01:36:09.423] [NET] AT<- found "CLOSED" (28 bytes rx)
-[01:36:09.474] Time compensated: +9 sec (dynamic +2, fixed +7)
-[01:36:09.554] [NET] setTime before write: Y=0x26 M=0x07 D=0x17 H=0x01 Mi=0x36 S=0x07 Wk=5
-[01:36:09.601] [NET] DS1302 NTP write FAILED:
-[01:36:09.697] [NET]   Before: 0x03 0x1B 0x01 0x17 0x07 0x05 0x13 0x40  (sec min hr date mon day yr ctrl)
-[01:36:09.758] [NET]   Wrote:  0x07 0x36 0x01 0x17 0x07 0x05 0x26 0x80
-[01:36:09.790] [NET] TIME sync done, state->4
-[01:36:09.907] [RTC] 2013-07-17 01:35:59 Wk5 | WCode:99 T:27C 
-[01:36:09.907] H:66% | v=1
-[01:36:09.993] 
-[01:36:10.020] [NET] T3 start, state=4
-[01:36:10.077] [NET] AT-> AT+CIPSTART="TCP","api.seniverse.com",80
-[01:36:10.255] [NET] AT<- found "CONNECT" (58 bytes rx)
-[01:36:10.305] [NET] TCP connected, entering transparent mode
-[01:36:10.466] [NET] AT-> AT+CIPMODE=1
-[01:36:10.669] [NET] AT<- found "OK" (21 bytes rx)
-[01:36:10.856] [NET] AT-> AT+CIPSEND
-[01:36:11.073] [NET] AT<- found ">" (22 bytes rx)
-[01:36:11.271] [NET] HTTP GET WEATHER sent
-[01:36:11.480] [NET] AT<- found "last_update" (266 bytes rx)
-[01:36:11.522] [NET] HTTP response received (266 bytes)
-[01:36:11.675] Weather code: 4
-[01:36:11.695] Weather temp: 26C
-[01:36:11.811] [RTC] 2013-07-17 01:35:59 Wk5 | WCode:4 T:27C 
-[01:36:11.811] H:66% | v=1
-[01:36:12.924] [NET] +++ sent, exiting transparent mode
-[01:36:13.507] [NET] AT-> AT+CIPCLOSE
-[01:36:13.724] [NET] AT<- found "CLOSED" (28 bytes rx)
-[01:36:13.807] [NET] WEATHER fetch done, code=4 temp=26C, state->5
-[01:36:43.810] 
-[01:36:43.820] Welcome!
-[01:36:43.822] 
-[01:36:43.853] === [APP] App_Init start ===
-[01:36:43.855] 
-[01:36:43.913] ========== DS1302 Comprehensive Diagnostic ==========
-[01:36:43.961] [A] Burst mode read (0xFF cmd, 1 RST pulse):
-[01:36:44.006]     Burst read returned INVALID BCD data
-[01:36:44.058]     Raw: 0xe8 0xa1 0x01 0xab 0x7d 0xc9 0xb5 0xbc
-[01:36:44.106] [B] Single-byte read (8 separate RST pulses):
-[01:36:44.153]     sec=0x21 min=0x1b hr=0x01 date=0x17
-[01:36:44.195]     mon=0x07 day=0x05 yr=0x13 ctrl=0x40
-[01:36:44.279]     -> Burst vs Single-byte match: NO (diff at reg 
-[01:36:44.279] 0: Burst=0xe8 Single=0x21)
-[01:36:44.312] [C] Oscillator: RUNNING (CH=0)
-[01:36:44.355] [D] Single-byte write/read per register:
-[01:36:44.395]     yr:  write 0x99 -> read 0x99 OK
-[01:36:44.438]     date: write 0x88 -> read 0x04 FAIL
-[01:36:44.499]     ctrl: write 0x80 -> read 0x40 (expect 0x80) WP BUG?
-[01:36:44.550] [E] Burst read stability (5 reads, 200ms apart):
-[01:36:44.645]     #1: sec=0xe8 min=0xa1 hr=0x01 date=0xab mon=0x7d day=0xc9 yr=0xb5 ctrl=0xbc INVALID
-[01:36:44.938]     #2: sec=0xe8 min=0xa1 hr=0x01 date=0xab mon=0x7d day=0xc9 yr=0xb5 ctrl=0xbc INVALID
-[01:36:45.232]     #3: sec=0xe8 min=0xa1 hr=0x01 date=0xab mon=0x7d day=0xc9 yr=0xb5 ctrl=0xbc INVALID
-[01:36:45.527]     #4: sec=0xe8 min=0xa1 hr=0x01 date=0xab mon=0x7d day=0xc9 yr=0xb5 ctrl=0xbc INVALID
-[01:36:45.821]     #5: sec=0xe8 min=0xa1 hr=0x01 date=0xab mon=0x7d day=0xc9 yr=0xb5 ctrl=0xbc INVALID
-[01:36:46.071] [F] Seconds ticking test (Burst mode, 1s apart):
-[01:36:46.102]     Read1 = 0x68 (BCD 68)
-[01:36:47.131]     Read2 = 0x68 (BCD 68)
-[01:36:47.163]     NOT ticking (same value)
-[01:36:47.209] ========== DS1302 Diagnostic End ==========
-[01:36:47.212] 
-[01:36:47.748] [RTC] OLED: showing '----' (DS1302 not synced)
-[01:36:47.795] [APP] Index_Static done, starting network...
-[01:36:49.337] [NET] +++ sent to exit transparent mode
-[01:36:50.843] AT
-[01:36:50.845] 
-[01:36:50.849] OK
-[01:36:53.364] AT+CWMODE=1
-[01:36:53.366] 
-[01:36:53.370] OK
-[01:36:53.417] [NET] Init done, state=1 (NET_WIFI_PENDING)
-[01:36:53.467] [RTC] DS1302 read FAILED (invalid BCD data)
-[01:36:53.469] 
-[01:36:53.495] [NET] T1 start, state=1
-[01:36:53.543] [NET] AT-> AT+CWJAP="CMCC-69af","v7Xmc5Vs"
-[01:36:53.660] [RTC] 2000-01-01 00:00:00 Wk0 | WCode:99 T:27C 
-[01:36:53.660] H:66% | v=0
-[01:36:58.689] [NET] AT<- found "OK" (40 bytes rx)
-[01:36:59.203] AT+CIPMUX=0
-[01:36:59.206] 
-[01:36:59.210] OK
-[01:36:59.212] 
-[01:36:59.246] [NET] WiFi connected, state->3
-[01:36:59.302] 
-[01:36:59.328] [NET] T2 start, state=3
-[01:36:59.383] [NET] AT-> AT+CIPSTART="TCP","api.nowapi.com",80
-[01:36:59.539] [NET] AT<- found "CONNECT" (55 bytes rx)
-[01:36:59.589] [NET] TCP connected, entering transparent mode
-[01:36:59.718] [NET] AT-> AT+CIPMODE=1
-[01:36:59.929] [NET] AT<- found "OK" (21 bytes rx)
-[01:37:00.116] [NET] AT-> AT+CIPSEND
-[01:37:00.328] [NET] AT<- found ">" (22 bytes rx)
-[01:37:00.532] [NET] HTTP GET TIME sent
-[01:37:00.735] [NET] AT<- found "week_4" (236 bytes rx)
-[01:37:00.778] [NET] HTTP response received (236 bytes)
-[01:37:00.969] [NET] NTP parsed setTime: Y=0x26 M=0x07 D=0x17 H=0x01 Mi=0x36 S=0x51 Wk=5
-[01:37:01.076] [NET] NTP raw[236]: {"success":"1","result":{"timestamp":"1784223411","timestamp_ms
-[01:37:01.076] ":"1784223411585"
-[01:37:02.165] [NET] +++ sent, exiting transparent mode
-[01:37:02.643] [RTC] 2013-07-17 01:37:00 Wk5 | WCode:99 T:27C 
-[01:37:02.643] H:66% | v=0
-[01:37:02.747] [NET] AT-> AT+CIPCLOSE
-[01:37:02.963] [NET] AT<- found "CLOSED" (28 bytes rx)
-[01:37:03.014] Time compensated: +9 sec (dynamic +2, fixed +7)
-[01:37:03.095] [NET] setTime before write: Y=0x26 M=0x07 D=0x17 H=0x01 Mi=0x37 S=0x00 Wk=5
-[01:37:03.142] [NET] DS1302 NTP write FAILED:
-[01:37:03.238] [NET]   Before: 0x01 0x37 0x01 0x17 0x07 0x05 0x13 0x40  (sec min hr date mon day yr ctrl)
-[01:37:03.297] [NET]   Wrote:  0x00 0x37 0x01 0x17 0x07 0x05 0x26 0x80
-[01:37:03.330] [NET] TIME sync done, state->4
-[01:37:03.448] [RTC] 2013-07-17 01:37:00 Wk5 | WCode:99 T:27C 
-[01:37:03.448] H:66% | v=1
-[01:37:03.534] 
-[01:37:03.559] [NET] T3 start, state=4
-[01:37:03.618] [NET] AT-> AT+CIPSTART="TCP","api.seniverse.com",80
-[01:37:03.796] [NET] AT<- found "CONNECT" (58 bytes rx)
-[01:37:03.846] [NET] TCP connected, entering transparent mode
-[01:37:04.007] [NET] AT-> AT+CIPMODE=1
-[01:37:04.209] [NET] AT<- found "OK" (21 bytes rx)
-[01:37:04.396] [NET] AT-> AT+CIPSEND
-[01:37:04.613] [NET] AT<- found ">" (22 bytes rx)
-[01:37:04.730] [RTC] 2013-07-17 01:37:01 Wk5 | WCode:99 T:27C 
-[01:37:04.730] H:66% | v=1
-[01:37:04.849] [NET] HTTP GET WEATHER sent
-[01:37:05.051] [NET] AT<- found "last_update" (266 bytes rx)
-[01:37:05.094] [NET] HTTP response received (266 bytes)
-[01:37:05.246] Weather code: 4
-[01:37:05.265] Weather temp: 26C
-[01:37:05.382] [RTC] 2013-07-17 01:37:01 Wk5 | WCode:4 T:27C 
-[01:37:05.381] H:66% | v=1
-[01:37:06.494] [NET] +++ sent, exiting transparent mode
-[01:37:06.771] [RTC] 2013-07-17 01:37:03 Wk5 | WCode:4 T:27C 
-[01:37:06.771] H:66% | v=1
-[01:37:07.078] [NET] AT-> AT+CIPCLOSE
-[01:37:07.294] [NET] AT<- found "CLOSED" (28 bytes rx)
-[01:37:07.377] [NET] WEATHER fetch done, code=4 temp=26C, state->5
-[01:37:07.832] [RTC] 2013-07-17 01:37:02 Wk5 | WCode:4 T:27C 
-[01:37:07.832] H:66% | v=1
-[01:37:08.832] [RTC] 2013-07-17 01:37:05 Wk5 | WCode:4 T:27C 
-[01:37:08.832] H:66% | v=1
-[01:37:09.832] [RTC] 2013-07-17 01:37:03 Wk5 | WCode:4 T:27C 
-[01:37:09.832] H:66% | v=1
-[01:37:10.831] [RTC] 2013-07-17 01:37:07 Wk5 | WCode:4 T:27C 
-[01:37:10.831] H:66% | v=1
-[01:37:11.832] [RTC] 2013-07-17 01:37:04 Wk5 | WCode:4 T:27C 
-[01:37:11.832] H:66% | v=1
-[01:37:12.832] [RTC] 2013-07-17 01:37:09 Wk5 | WCode:4 T:27C 
-[01:37:12.832] H:66% | v=1
-[01:37:13.831] [RTC] 2013-07-17 01:37:08 Wk5 | WCode:4 T:27C 
-[01:37:13.831] H:66% | v=1
-[01:37:14.832] [RTC] 2013-07-17 01:37:11 Wk5 | WCode:4 T:27C 
-[01:37:14.832] H:66% | v=1
-[01:37:15.833] [RTC] 2013-07-17 01:37:09 Wk5 | WCode:4 T:27C 
-[01:37:15.833] H:66% | v=1
-[01:37:16.832] [RTC] 2013-07-17 01:37:13 Wk5 | WCode:4 T:27C 
-[01:37:16.832] H:66% | v=1
-[01:37:17.832] [RTC] 2013-07-17 01:37:10 Wk5 | WCode:4 T:27C 
-[01:37:17.832] H:66% | v=1
-[01:37:18.831] [RTC] 2013-07-17 01:37:15 Wk5 | WCode:4 T:27C 
-[01:37:18.831] H:66% | v=1
-[01:37:19.833] [RTC] 2013-07-17 01:37:11 Wk5 | WCode:4 T:27C 
-[01:37:19.833] H:66% | v=1
-[01:37:20.832] [RTC] 2013-07-17 01:37:17 Wk5 | WCode:4 T:27C 
-[01:37:20.832] H:66% | v=1
-[01:37:21.832] [RTC] 2013-07-17 01:37:12 Wk5 | WCode:4 T:27C 
-[01:37:21.832] H:66% | v=1
-[01:37:22.832] [RTC] 2013-07-17 01:37:19 Wk5 | WCode:4 T:27C 
-[01:37:22.832] H:66% | v=1
-[01:37:23.833] [RTC] 2013-07-17 01:37:10 Wk5 | WCode:4 T:27C 
-[01:37:23.833] H:66% | v=1
-[01:37:24.832] [RTC] 2013-07-17 01:37:21 Wk5 | WCode:4 T:27C 
-[01:37:24.832] H:66% | v=1
-[01:37:25.832] [RTC] 2013-07-17 01:37:11 Wk5 | WCode:4 T:27C 
-[01:37:25.832] H:66% | v=1
-[01:37:26.832] [RTC] 2013-07-17 01:37:23 Wk5 | WCode:4 T:27C 
-[01:37:26.832] H:66% | v=1
-[01:37:27.832] [RTC] 2013-07-17 01:37:12 Wk5 | WCode:4 T:27C 
-[01:37:27.832] H:66% | v=1
-[01:37:28.832] [RTC] 2013-07-17 01:37:25 Wk5 | WCode:4 T:27C 
-[01:37:28.832] H:66% | v=1
-[01:37:29.832] [RTC] 2013-07-17 01:37:13 Wk5 | WCode:4 T:27C 
-[01:37:29.832] H:66% | v=1
-[01:37:30.832] [RTC] 2013-07-17 01:37:27 Wk5 | WCode:4 T:27C 
-[01:37:30.832] H:66% | v=1
-[01:37:31.832] [RTC] 2013-07-17 01:37:14 Wk5 | WCode:4 T:27C 
-[01:37:31.832] H:66% | v=1
-[01:37:32.832] [RTC] 2013-07-17 01:37:29 Wk5 | WCode:4 T:27C 
-[01:37:32.832] H:66% | v=1
-[01:37:33.832] [RTC] 2013-07-17 01:37:18 Wk5 | WCode:4 T:27C 
-[01:37:33.832] H:66% | v=1
-[01:37:34.832] [RTC] 2013-07-17 01:37:31 Wk5 | WCode:4 T:27C 
-[01:37:34.832] H:66% | v=1
-[01:37:35.832] [RTC] 2013-07-17 01:37:19 Wk5 | WCode:4 T:27C 
-[01:37:35.832] H:66% | v=1
-[01:37:36.832] [RTC] 2013-07-17 01:37:33 Wk5 | WCode:4 T:27C 
-[01:37:36.832] H:66% | v=1
-[01:37:37.832] [RTC] 2013-07-17 01:37:20 Wk5 | WCode:4 T:27C 
-[01:37:37.832] H:66% | v=1
-[01:37:38.832] [RTC] 2013-07-17 01:37:35 Wk5 | WCode:4 T:27C 
-[01:37:38.832] H:66% | v=1
-[01:37:39.832] [RTC] 2013-07-17 01:37:21 Wk5 | WCode:4 T:27C 
-[01:37:39.832] H:66% | v=1
-[01:37:40.832] [RTC] 2013-07-17 01:37:37 Wk5 | WCode:4 T:27C 
-[01:37:40.832] H:66% | v=1
-[01:37:41.832] [RTC] 2013-07-17 01:37:22 Wk5 | WCode:4 T:27C 
-[01:37:41.832] H:66% | v=1
-[01:37:42.832] [RTC] 2013-07-17 01:37:39 Wk5 | WCode:4 T:27C 
-[01:37:42.832] H:66% | v=1
-[01:37:43.832] [RTC] 2013-07-17 01:37:20 Wk5 | WCode:4 T:27C 
-[01:37:43.832] H:66% | v=1
-[01:37:44.832] [RTC] 2013-07-17 01:37:41 Wk5 | WCode:4 T:27C 
-[01:37:44.832] H:66% | v=1
-[01:37:45.832] [RTC] 2013-07-17 01:37:21 Wk5 | WCode:4 T:27C 
-[01:37:45.832] H:66% | v=1
-[01:37:46.832] [RTC] 2013-07-17 01:37:43 Wk5 | WCode:4 T:27C 
-[01:37:46.832] H:66% | v=1
-[01:37:47.832] [RTC] 2013-07-17 01:37:22 Wk5 | WCode:4 T:27C 
-[01:37:47.832] H:66% | v=1
-[01:37:48.832] [RTC] 2013-07-17 01:37:45 Wk5 | WCode:4 T:27C 
-[01:37:48.832] H:66% | v=1
-[01:37:49.832] [RTC] 2013-07-17 01:37:23 Wk5 | WCode:4 T:27C 
-[01:37:49.832] H:66% | v=1
-[01:37:50.833] [RTC] 2013-07-17 01:37:47 Wk5 | WCode:4 T:27C 
-[01:37:50.833] H:66% | v=1
-[01:37:51.832] [RTC] 2013-07-17 01:37:24 Wk5 | WCode:4 T:27C 
-[01:37:51.832] H:66% | v=1
+[01:27:42.985] 
+[01:27:42.994] Welcome!
+[01:27:42.996] 
+[01:27:43.028] === [APP] App_Init start ===
+[01:27:43.030] 
+[01:27:43.072] ========== DS1302 Diagnostic ==========
+[01:27:43.124]     sec=0x42 min=0x59 hr=0x00 date=0x18
+[01:27:43.157]     mon=0x07 day=0x06 yr=0x26
+[01:27:43.190]     Oscillator: RUNNING (CH=0)
+[01:27:43.234]     Reg R/W test (write then read back):
+[01:27:43.278]     yr:  write 0x99 -> read 0x99 OK
+[01:27:43.322]     date: write 0x88 -> read 0x08 FAIL
+[01:27:43.368]     ctrl: write 0x80 -> read 0x80 WP OK
+[01:27:43.407]     Seconds ticking test (1s apart):
+[01:27:43.445]     Read1 = 0x43 (BCD 43)
+[01:27:44.483]     Read2 = 0x44 (BCD 44)
+[01:27:44.516]     Ticking OK (+1 sec in 1s)
+[01:27:44.562] ========== DS1302 Diagnostic End ==========
+[01:27:44.564] 
+[01:27:44.627] [RTC] DS1302 boot: 2026-07-18 00:5
+[01:27:44.627] 9:44 Wk6 (VALID)
+[01:27:45.069] [APP] Index_Static done, starting network...
+[01:27:46.608] [NET] +++ sent to exit transparent mode
+[01:27:48.113] AT
+[01:27:48.115] 
+[01:27:48.119] OK
+[01:27:50.634] AT+CWMODE=1
+[01:27:50.636] 
+[01:27:50.641] OK
+[01:27:50.687] [NET] Init done, state=1 (NET_WIFI_PENDING)
+[01:27:50.699] 
+[01:27:50.724] [NET] T1 start, state=1
+[01:27:50.773] [NET] AT-> AT+CWJAP="CMCC-69af","v7Xmc5Vs"
+[01:27:50.890] [RTC] 2026-07-18 00:59:50 Wk6 | WCode:99 T:25C 
+[01:27:50.890] H:77% | v=1
+[01:27:51.893] [RTC] 2026-07-18 00:59:51 Wk6 | WCode:99 T:25C 
+[01:27:51.892] H:77% | v=1
+[01:27:52.683] [RTC] 2026-07-18 00:59:51 Wk6 | WCode:99 T:26C 
+[01:27:52.683] H:77% | v=1
+[01:27:52.893] [RTC] 2026-07-18 00:59:52 Wk6 | WCode:99 T:26C 
+[01:27:52.893] H:77% | v=1
+[01:27:53.680] [RTC] 2026-07-18 00:59:52 Wk6 | WCode:99 T:0C 
+[01:27:53.680] H:0% | v=1
+[01:27:53.893] [RTC] 2026-07-18 00:59:53 Wk6 | WCode:99 T:26C 
+[01:27:53.893] H:77% | v=1
+[01:27:54.893] [RTC] 2026-07-18 00:59:54 Wk6 | WCode:99 T:26C 
+[01:27:54.893] H:77% | v=1
+[01:27:55.813] [NET] AT<- found "OK" (86 bytes rx)
+[01:27:56.329] AT+CIPMUX=0
+[01:27:56.333] 
+[01:27:56.335] OK
+[01:27:56.337] 
+[01:27:56.371] [NET] WiFi connected, state->3
+[01:27:56.487] [RTC] 2026-07-18 00:59:55 Wk6 | WCode:99 T:26C 
+[01:27:56.487] H:77% | v=1
+[01:27:56.569] 
+[01:27:56.595] [NET] T2 start, state=3
+[01:27:56.650] [NET] AT-> AT+CIPSTART="TCP","api.nowapi.com",80
+[01:27:56.837] [NET] AT<- found "CONNECT" (55 bytes rx)
+[01:27:56.887] [NET] TCP connected, entering transparent mode
+[01:27:57.005] [RTC] 2026-07-18 00:59:56 Wk6 | WCode:99 T:26C 
+[01:27:57.003] H:77% | v=1
+[01:27:57.111] [NET] AT-> AT+CIPMODE=1
+[01:27:57.314] [NET] AT<- found "OK" (21 bytes rx)
+[01:27:57.500] [NET] AT-> AT+CIPSEND
+[01:27:57.713] [NET] AT<- found ">" (22 bytes rx)
+[01:27:57.922] [NET] HTTP GET TIME sent
+[01:27:58.039] [RTC] 2026-07-18 00:59:57 Wk6 | WCode:99 T:26C 
+[01:27:58.039] H:77% | v=1
+[01:27:58.161] [NET] AT<- found "week_4" (238 bytes rx)
+[01:27:58.206] [NET] HTTP response received (238 bytes)
+[01:27:58.417] [NET] NTP parsed setTime: Y=0x26 M=0x07 D=0x18 H=0x01 Mi=0x27 S=0x47 Wk=6
+[01:27:58.524] [NET] NTP raw[238]: {"success":"1","result":{"timestamp":"1784309267","timestamp_ms
+[01:27:58.524] ":"1784309267012"
+[01:27:59.183] [RTC] 2026-07-18 00:59:58 Wk6 | WCode:99 T:26C 
+[01:27:59.183] H:77% | v=1
+[01:27:59.699] [NET] +++ sent, exiting transparent mode
+[01:28:00.183] [RTC] 2026-07-18 00:59:59 Wk6 | WCode:99 T:26C 
+[01:28:00.183] H:77% | v=1
+[01:28:00.289] [NET] AT-> AT+CIPCLOSE
+[01:28:00.497] [NET] AT<- found "CLOSED" (28 bytes rx)
+[01:28:00.549] Time compensated: +9 sec (dynamic +2, fixed +7)
+[01:28:00.629] [NET] setTime before write: Y=0x26 M=0x07 D=0x18 H=0x01 Mi=0x27 S=0x56 Wk=6
+[01:28:00.678] [NET] DS1302 NTP write OK:
+[01:28:00.774] [NET]   Before: 0x00 0x00 0x01 0x18 0x07 0x06 0x26 0x00  (sec min hr date mon day yr ctrl)
+[01:28:00.833] [NET]   Wrote:  0x56 0x27 0x01 0x18 0x07 0x06 0x26 0x80
+[01:28:00.866] [NET] TIME sync done, state->4
+[01:28:01.004] 
+[01:28:01.030] [NET] T3 start, state=4
+[01:28:01.088] [NET] AT-> AT+CIPSTART="TCP","api.seniverse.com",80
+[01:28:01.276] [NET] AT<- found "CONNECT" (58 bytes rx)
+[01:28:01.326] [NET] TCP connected, entering transparent mode
+[01:28:01.442] [RTC] 2026-07-18 01:27:56 Wk6 | WCode:99 T:26C 
+[01:28:01.442] H:77% | v=1
+[01:28:01.550] [NET] AT-> AT+CIPMODE=1
+[01:28:01.755] [NET] AT<- found "OK" (21 bytes rx)
+[01:28:01.940] [NET] AT-> AT+CIPSEND
+[01:28:02.153] [NET] AT<- found ">" (22 bytes rx)
+[01:28:02.365] [NET] HTTP GET WEATHER sent
+[01:28:02.483] [RTC] 2026-07-18 01:27:58 Wk6 | WCode:99 T:26C 
+[01:28:02.483] H:77% | v=1
+[01:28:02.611] [NET] AT<- found "last_update" (266 bytes rx)
+[01:28:02.654] [NET] HTTP response received (266 bytes)
+[01:28:02.806] Weather code: 4
+[01:28:02.826] Weather temp: 27C
+[01:28:02.942] [RTC] 2026-07-18 01:27:58 Wk6 | WCode:4 T:26C 
+[01:28:02.942] H:77% | v=1
+[01:28:03.542] [RTC] 2026-07-18 01:27:59 Wk6 | WCode:4 T:26C 
+[01:28:03.542] H:77% | v=1
+[01:28:04.060] [NET] +++ sent, exiting transparent mode
+[01:28:04.542] [RTC] 2026-07-18 01:28:00 Wk6 | WCode:4 T:26C 
+[01:28:04.542] H:77% | v=1
+[01:28:04.648] [NET] AT-> AT+CIPCLOSE
+[01:28:04.857] [NET] AT<- found "CLOSED" (28 bytes rx)
+[01:28:04.941] [NET] WEATHER fetch done, code=4 temp=27C, state->5
+[01:28:05.601] [RTC] 2026-07-18 01:28:01 Wk6 | WCode:4 T:26C 
+[01:28:05.601] H:77% | v=1
+[01:28:06.602] [RTC] 2026-07-18 01:28:02 Wk6 | WCode:4 T:26C 
+[01:28:06.602] H:77% | v=1
+[01:28:07.602] [RTC] 2026-07-18 01:28:03 Wk6 | WCode:4 T:26C 
+[01:28:07.602] H:77% | v=1
+[01:28:08.602] [RTC] 2026-07-18 01:28:04 Wk6 | WCode:4 T:26C 
+[01:28:08.602] H:77% | v=1
+[01:28:09.602] [RTC] 2026-07-18 01:28:05 Wk6 | WCode:4 T:26C 
+[01:28:09.602] H:77% | v=1
+[01:28:10.602] [RTC] 2026-07-18 01:28:06 Wk6 | WCode:4 T:26C 
+[01:28:10.602] H:77% | v=1
+[01:28:11.602] [RTC] 2026-07-18 01:28:07 Wk6 | WCode:4 T:26C 
+[01:28:11.602] H:77% | v=1
+[01:28:12.602] [RTC] 2026-07-18 01:28:08 Wk6 | WCode:4 T:26C 
+[01:28:12.602] H:77% | v=1
+[01:28:13.603] [RTC] 2026-07-18 01:28:09 Wk6 | WCode:4 T:26C 
+[01:28:13.603] H:77% | v=1
+[01:28:14.602] [RTC] 2026-07-18 01:28:10 Wk6 | WCode:4 T:26C 
+[01:28:14.602] H:77% | v=1
+[01:28:15.602] [RTC] 2026-07-18 01:28:11 Wk6 | WCode:4 T:26C 
+[01:28:15.602] H:77% | v=1
+[01:28:16.602] [RTC] 2026-07-18 01:28:12 Wk6 | WCode:4 T:26C 
+[01:28:16.602] H:77% | v=1
+[01:28:17.602] [RTC] 2026-07-18 01:28:13 Wk6 | WCode:4 T:26C 
+[01:28:17.602] H:77% | v=1
+[01:28:18.603] [RTC] 2026-07-18 01:28:14 Wk6 | WCode:4 T:26C 
+[01:28:18.602] H:77% | v=1
+[01:28:19.602] [RTC] 2026-07-18 01:28:15 Wk6 | WCode:4 T:26C 
+[01:28:19.602] H:77% | v=1
+[01:28:20.602] [RTC] 2026-07-18 01:28:16 Wk6 | WCode:4 T:26C 
+[01:28:20.602] H:77% | v=1
+[01:28:21.602] [RTC] 2026-07-18 01:28:17 Wk6 | WCode:4 T:26C 
+[01:28:21.602] H:77% | v=1
+[01:28:22.602] [RTC] 2026-07-18 01:28:18 Wk6 | WCode:4 T:26C 
+[01:28:22.602] H:77% | v=1
+[01:28:23.603] [RTC] 2026-07-18 01:28:19 Wk6 | WCode:4 T:26C 
+[01:28:23.603] H:77% | v=1

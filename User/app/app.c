@@ -104,101 +104,51 @@ static void Dump_Display(void)
 /********************************** DS1302 Diagnostic **********************************/
 static void DS1302_Diagnostic(void)
 {
-    u8 regs[8], burst[8];
+    u8 regs[8];
     u8 sec1, sec2;
     u8 old_val, test_val;
-    u8 i;
 
-    printf("\r\n========== DS1302 Comprehensive Diagnostic ==========\r\n");
+    printf("\r\n========== DS1302 Diagnostic ==========\r\n");
 
-    /* ---- Test A: Burst mode read ---- */
-    printf("[A] Burst mode read (0xFF cmd, 1 RST pulse):\r\n");
-    if (DS1302_Read_Burst(burst)) {
-        printf("    sec=0x%02x min=0x%02x hr=0x%02x date=0x%02x\r\n",
-               burst[0], burst[1], burst[2], burst[3]);
-        printf("    mon=0x%02x day=0x%02x yr=0x%02x ctrl=0x%02x -> VALID BCD\r\n",
-               burst[4], burst[5], burst[6], burst[7]);
-    } else {
-        printf("    Burst read returned INVALID BCD data\r\n");
-        printf("    Raw: 0x%02x 0x%02x 0x%02x 0x%02x 0x%02x 0x%02x 0x%02x 0x%02x\r\n",
-               burst[0], burst[1], burst[2], burst[3],
-               burst[4], burst[5], burst[6], burst[7]);
-    }
-
-    /* ---- Test B: Single-byte mode read (8 RST pulses) ---- */
-    printf("[B] Single-byte read (8 separate RST pulses):\r\n");
-    regs[0] = DS1302_Read_Byte(ds1302_sec_add);
-    regs[1] = DS1302_Read_Byte(ds1302_min_add);
-    regs[2] = DS1302_Read_Byte(ds1302_hr_add);
-    regs[3] = DS1302_Read_Byte(ds1302_date_add);
-    regs[4] = DS1302_Read_Byte(ds1302_month_add);
-    regs[5] = DS1302_Read_Byte(ds1302_day_add);
-    regs[6] = DS1302_Read_Byte(ds1302_year_add);
-    regs[7] = DS1302_Read_Byte(ds1302_control_add);
+    /* ---- Read all registers ---- */
+    DS1302_Read_All(regs);
     printf("    sec=0x%02x min=0x%02x hr=0x%02x date=0x%02x\r\n",
            regs[0], regs[1], regs[2], regs[3]);
-    printf("    mon=0x%02x day=0x%02x yr=0x%02x ctrl=0x%02x\r\n",
-           regs[4], regs[5], regs[6], regs[7]);
+    printf("    mon=0x%02x day=0x%02x yr=0x%02x\r\n",
+           regs[4], regs[5], regs[6]);
 
-    /* compare Burst vs single-byte */
-    printf("    -> Burst vs Single-byte match: ");
-    for (i = 0; i < 8; i++) {
-        if (burst[i] != regs[i]) break;
-    }
-    if (i == 8) printf("YES (all 8 regs identical)\r\n");
-    else        printf("NO (diff at reg %d: Burst=0x%02x Single=0x%02x)\r\n", i, burst[i], regs[i]);
+    /* ---- Oscillator status ---- */
+    printf("    Oscillator: %s\r\n", (regs[0] & 0x80) ? "STOPPED (CH=1)" : "RUNNING (CH=0)");
 
-    /* ---- Test C: Oscillator status ---- */
-    printf("[C] Oscillator: ");
-    if (regs[0] & 0x80)
-        printf("STOPPED (CH=1)\r\n");
-    else
-        printf("RUNNING (CH=0)\r\n");
+    /* ---- Single-byte R/W test on each writable register ---- */
+    printf("    Reg R/W test (write then read back):\r\n");
 
-    /* ---- Test D: Single-byte R/W test on each writable register ---- */
-    printf("[D] Single-byte write/read per register:\r\n");
-    /* temporarily disable WP */
-    DS1302_Write_Byte(ds1302_control_add, 0x00);
+    DS1302_Write_Byte(DS1302_CTRL_ADD, 0x00);            /* disable WP */
 
-    /* test year */
-    old_val = DS1302_Read_Byte(ds1302_year_add);
-    DS1302_Write_Byte(ds1302_year_add, 0x99);
-    test_val = DS1302_Read_Byte(ds1302_year_add);
+    old_val = DS1302_Read_Byte(DS1302_YR_ADD);
+    DS1302_Write_Byte(DS1302_YR_ADD, 0x99);
+    test_val = DS1302_Read_Byte(DS1302_YR_ADD);
     printf("    yr:  write 0x99 -> read 0x%02x %s\r\n", test_val, (test_val==0x99)?"OK":"FAIL");
-    DS1302_Write_Byte(ds1302_year_add, old_val);
+    DS1302_Write_Byte(DS1302_YR_ADD, old_val);
 
-    /* test date */
-    old_val = DS1302_Read_Byte(ds1302_date_add);
-    DS1302_Write_Byte(ds1302_date_add, 0x88);
-    test_val = DS1302_Read_Byte(ds1302_date_add);
+    old_val = DS1302_Read_Byte(DS1302_DATE_ADD);
+    DS1302_Write_Byte(DS1302_DATE_ADD, 0x88);
+    test_val = DS1302_Read_Byte(DS1302_DATE_ADD);
     printf("    date: write 0x88 -> read 0x%02x %s\r\n", test_val, (test_val==0x88)?"OK":"FAIL");
-    DS1302_Write_Byte(ds1302_date_add, old_val);
+    DS1302_Write_Byte(DS1302_DATE_ADD, old_val);
 
-    /* test ctrl */
-    DS1302_Write_Byte(ds1302_control_add, 0x80);
-    test_val = DS1302_Read_Byte(ds1302_control_add);
-    printf("    ctrl: write 0x80 -> read 0x%02x (expect 0x80) ", test_val);
-    printf("%s\r\n", (test_val==0x80)?"WP WORKS":"WP BUG?");
+    DS1302_Write_Byte(DS1302_CTRL_ADD, 0x80);
+    test_val = DS1302_Read_Byte(DS1302_CTRL_ADD);
+    printf("    ctrl: write 0x80 -> read 0x%02x %s\r\n", test_val, (test_val==0x80)?"WP OK":"WP BUG?");
 
-    /* ---- Test E: Continuous Burst read stability ---- */
-    printf("[E] Burst read stability (5 reads, 200ms apart):\r\n");
-    for (i = 0; i < 5; i++) {
-        u8 tmp[8];
-        u8 ok = DS1302_Read_Burst(tmp);
-        printf("    #%d: sec=0x%02x min=0x%02x hr=0x%02x date=0x%02x mon=0x%02x day=0x%02x yr=0x%02x ctrl=0x%02x %s\r\n",
-                i+1, tmp[0], tmp[1], tmp[2], tmp[3], tmp[4], tmp[5], tmp[6], tmp[7],
-                ok ? "OK" : "INVALID");
-         Delay_ms(200);
-    }
-
-    /* ---- Test F: Ticking test (Burst mode) ---- */
-    printf("[F] Seconds ticking test (Burst mode, 1s apart):\r\n");
-    DS1302_Read_Burst(burst);
-    sec1 = burst[0] & 0x7F;
+    /* ---- Ticking test ---- */
+    printf("    Seconds ticking test (1s apart):\r\n");
+    DS1302_Read_All(regs);
+    sec1 = regs[0] & 0x7F;
     printf("    Read1 = 0x%02x (BCD %02d)\r\n", sec1, (sec1>>4)*10 + (sec1&0x0f));
     Delay_ms(1000);
-    DS1302_Read_Burst(burst);
-    sec2 = burst[0] & 0x7F;
+    DS1302_Read_All(regs);
+    sec2 = regs[0] & 0x7F;
     printf("    Read2 = 0x%02x (BCD %02d)\r\n", sec2, (sec2>>4)*10 + (sec2&0x0f));
     if (sec1 != sec2 && sec2 > sec1)
         printf("    Ticking OK (+%d sec in 1s)\r\n", sec2 - sec1);
