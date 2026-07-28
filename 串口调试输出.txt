@@ -1,154 +1,140 @@
 
-[01:27:42.985] 
-[01:27:42.994] Welcome!
-[01:27:42.996] 
-[01:27:43.028] === [APP] App_Init start ===
-[01:27:43.030] 
-[01:27:43.072] ========== DS1302 Diagnostic ==========
-[01:27:43.124]     sec=0x42 min=0x59 hr=0x00 date=0x18
-[01:27:43.157]     mon=0x07 day=0x06 yr=0x26
-[01:27:43.190]     Oscillator: RUNNING (CH=0)
-[01:27:43.234]     Reg R/W test (write then read back):
-[01:27:43.278]     yr:  write 0x99 -> read 0x99 OK
-[01:27:43.322]     date: write 0x88 -> read 0x08 FAIL
-[01:27:43.368]     ctrl: write 0x80 -> read 0x80 WP OK
-[01:27:43.407]     Seconds ticking test (1s apart):
-[01:27:43.445]     Read1 = 0x43 (BCD 43)
-[01:27:44.483]     Read2 = 0x44 (BCD 44)
-[01:27:44.516]     Ticking OK (+1 sec in 1s)
-[01:27:44.562] ========== DS1302 Diagnostic End ==========
-[01:27:44.564] 
-[01:27:44.627] [RTC] DS1302 boot: 2026-07-18 00:5
-[01:27:44.627] 9:44 Wk6 (VALID)
-[01:27:45.069] [APP] Index_Static done, starting network...
-[01:27:46.608] [NET] +++ sent to exit transparent mode
-[01:27:48.113] AT
-[01:27:48.115] 
-[01:27:48.119] OK
-[01:27:50.634] AT+CWMODE=1
-[01:27:50.636] 
-[01:27:50.641] OK
-[01:27:50.687] [NET] Init done, state=1 (NET_WIFI_PENDING)
-[01:27:50.699] 
-[01:27:50.724] [NET] T1 start, state=1
-[01:27:50.773] [NET] AT-> AT+CWJAP="CMCC-69af","v7Xmc5Vs"
-[01:27:50.890] [RTC] 2026-07-18 00:59:50 Wk6 | WCode:99 T:25C 
-[01:27:50.890] H:77% | v=1
-[01:27:51.893] [RTC] 2026-07-18 00:59:51 Wk6 | WCode:99 T:25C 
-[01:27:51.892] H:77% | v=1
-[01:27:52.683] [RTC] 2026-07-18 00:59:51 Wk6 | WCode:99 T:26C 
-[01:27:52.683] H:77% | v=1
-[01:27:52.893] [RTC] 2026-07-18 00:59:52 Wk6 | WCode:99 T:26C 
-[01:27:52.893] H:77% | v=1
-[01:27:53.680] [RTC] 2026-07-18 00:59:52 Wk6 | WCode:99 T:0C 
-[01:27:53.680] H:0% | v=1
-[01:27:53.893] [RTC] 2026-07-18 00:59:53 Wk6 | WCode:99 T:26C 
-[01:27:53.893] H:77% | v=1
-[01:27:54.893] [RTC] 2026-07-18 00:59:54 Wk6 | WCode:99 T:26C 
-[01:27:54.893] H:77% | v=1
-[01:27:55.813] [NET] AT<- found "OK" (86 bytes rx)
-[01:27:56.329] AT+CIPMUX=0
-[01:27:56.333] 
-[01:27:56.335] OK
-[01:27:56.337] 
-[01:27:56.371] [NET] WiFi connected, state->3
-[01:27:56.487] [RTC] 2026-07-18 00:59:55 Wk6 | WCode:99 T:26C 
-[01:27:56.487] H:77% | v=1
-[01:27:56.569] 
-[01:27:56.595] [NET] T2 start, state=3
-[01:27:56.650] [NET] AT-> AT+CIPSTART="TCP","api.nowapi.com",80
-[01:27:56.837] [NET] AT<- found "CONNECT" (55 bytes rx)
-[01:27:56.887] [NET] TCP connected, entering transparent mode
-[01:27:57.005] [RTC] 2026-07-18 00:59:56 Wk6 | WCode:99 T:26C 
-[01:27:57.003] H:77% | v=1
-[01:27:57.111] [NET] AT-> AT+CIPMODE=1
-[01:27:57.314] [NET] AT<- found "OK" (21 bytes rx)
-[01:27:57.500] [NET] AT-> AT+CIPSEND
-[01:27:57.713] [NET] AT<- found ">" (22 bytes rx)
-[01:27:57.922] [NET] HTTP GET TIME sent
-[01:27:58.039] [RTC] 2026-07-18 00:59:57 Wk6 | WCode:99 T:26C 
-[01:27:58.039] H:77% | v=1
-[01:27:58.161] [NET] AT<- found "week_4" (238 bytes rx)
-[01:27:58.206] [NET] HTTP response received (238 bytes)
-[01:27:58.417] [NET] NTP parsed setTime: Y=0x26 M=0x07 D=0x18 H=0x01 Mi=0x27 S=0x47 Wk=6
-[01:27:58.524] [NET] NTP raw[238]: {"success":"1","result":{"timestamp":"1784309267","timestamp_ms
-[01:27:58.524] ":"1784309267012"
-[01:27:59.183] [RTC] 2026-07-18 00:59:58 Wk6 | WCode:99 T:26C 
-[01:27:59.183] H:77% | v=1
-[01:27:59.699] [NET] +++ sent, exiting transparent mode
-[01:28:00.183] [RTC] 2026-07-18 00:59:59 Wk6 | WCode:99 T:26C 
-[01:28:00.183] H:77% | v=1
-[01:28:00.289] [NET] AT-> AT+CIPCLOSE
-[01:28:00.497] [NET] AT<- found "CLOSED" (28 bytes rx)
-[01:28:00.549] Time compensated: +9 sec (dynamic +2, fixed +7)
-[01:28:00.629] [NET] setTime before write: Y=0x26 M=0x07 D=0x18 H=0x01 Mi=0x27 S=0x56 Wk=6
-[01:28:00.678] [NET] DS1302 NTP write OK:
-[01:28:00.774] [NET]   Before: 0x00 0x00 0x01 0x18 0x07 0x06 0x26 0x00  (sec min hr date mon day yr ctrl)
-[01:28:00.833] [NET]   Wrote:  0x56 0x27 0x01 0x18 0x07 0x06 0x26 0x80
-[01:28:00.866] [NET] TIME sync done, state->4
-[01:28:01.004] 
-[01:28:01.030] [NET] T3 start, state=4
-[01:28:01.088] [NET] AT-> AT+CIPSTART="TCP","api.seniverse.com",80
-[01:28:01.276] [NET] AT<- found "CONNECT" (58 bytes rx)
-[01:28:01.326] [NET] TCP connected, entering transparent mode
-[01:28:01.442] [RTC] 2026-07-18 01:27:56 Wk6 | WCode:99 T:26C 
-[01:28:01.442] H:77% | v=1
-[01:28:01.550] [NET] AT-> AT+CIPMODE=1
-[01:28:01.755] [NET] AT<- found "OK" (21 bytes rx)
-[01:28:01.940] [NET] AT-> AT+CIPSEND
-[01:28:02.153] [NET] AT<- found ">" (22 bytes rx)
-[01:28:02.365] [NET] HTTP GET WEATHER sent
-[01:28:02.483] [RTC] 2026-07-18 01:27:58 Wk6 | WCode:99 T:26C 
-[01:28:02.483] H:77% | v=1
-[01:28:02.611] [NET] AT<- found "last_update" (266 bytes rx)
-[01:28:02.654] [NET] HTTP response received (266 bytes)
-[01:28:02.806] Weather code: 4
-[01:28:02.826] Weather temp: 27C
-[01:28:02.942] [RTC] 2026-07-18 01:27:58 Wk6 | WCode:4 T:26C 
-[01:28:02.942] H:77% | v=1
-[01:28:03.542] [RTC] 2026-07-18 01:27:59 Wk6 | WCode:4 T:26C 
-[01:28:03.542] H:77% | v=1
-[01:28:04.060] [NET] +++ sent, exiting transparent mode
-[01:28:04.542] [RTC] 2026-07-18 01:28:00 Wk6 | WCode:4 T:26C 
-[01:28:04.542] H:77% | v=1
-[01:28:04.648] [NET] AT-> AT+CIPCLOSE
-[01:28:04.857] [NET] AT<- found "CLOSED" (28 bytes rx)
-[01:28:04.941] [NET] WEATHER fetch done, code=4 temp=27C, state->5
-[01:28:05.601] [RTC] 2026-07-18 01:28:01 Wk6 | WCode:4 T:26C 
-[01:28:05.601] H:77% | v=1
-[01:28:06.602] [RTC] 2026-07-18 01:28:02 Wk6 | WCode:4 T:26C 
-[01:28:06.602] H:77% | v=1
-[01:28:07.602] [RTC] 2026-07-18 01:28:03 Wk6 | WCode:4 T:26C 
-[01:28:07.602] H:77% | v=1
-[01:28:08.602] [RTC] 2026-07-18 01:28:04 Wk6 | WCode:4 T:26C 
-[01:28:08.602] H:77% | v=1
-[01:28:09.602] [RTC] 2026-07-18 01:28:05 Wk6 | WCode:4 T:26C 
-[01:28:09.602] H:77% | v=1
-[01:28:10.602] [RTC] 2026-07-18 01:28:06 Wk6 | WCode:4 T:26C 
-[01:28:10.602] H:77% | v=1
-[01:28:11.602] [RTC] 2026-07-18 01:28:07 Wk6 | WCode:4 T:26C 
-[01:28:11.602] H:77% | v=1
-[01:28:12.602] [RTC] 2026-07-18 01:28:08 Wk6 | WCode:4 T:26C 
-[01:28:12.602] H:77% | v=1
-[01:28:13.603] [RTC] 2026-07-18 01:28:09 Wk6 | WCode:4 T:26C 
-[01:28:13.603] H:77% | v=1
-[01:28:14.602] [RTC] 2026-07-18 01:28:10 Wk6 | WCode:4 T:26C 
-[01:28:14.602] H:77% | v=1
-[01:28:15.602] [RTC] 2026-07-18 01:28:11 Wk6 | WCode:4 T:26C 
-[01:28:15.602] H:77% | v=1
-[01:28:16.602] [RTC] 2026-07-18 01:28:12 Wk6 | WCode:4 T:26C 
-[01:28:16.602] H:77% | v=1
-[01:28:17.602] [RTC] 2026-07-18 01:28:13 Wk6 | WCode:4 T:26C 
-[01:28:17.602] H:77% | v=1
-[01:28:18.603] [RTC] 2026-07-18 01:28:14 Wk6 | WCode:4 T:26C 
-[01:28:18.602] H:77% | v=1
-[01:28:19.602] [RTC] 2026-07-18 01:28:15 Wk6 | WCode:4 T:26C 
-[01:28:19.602] H:77% | v=1
-[01:28:20.602] [RTC] 2026-07-18 01:28:16 Wk6 | WCode:4 T:26C 
-[01:28:20.602] H:77% | v=1
-[01:28:21.602] [RTC] 2026-07-18 01:28:17 Wk6 | WCode:4 T:26C 
-[01:28:21.602] H:77% | v=1
-[01:28:22.602] [RTC] 2026-07-18 01:28:18 Wk6 | WCode:4 T:26C 
-[01:28:22.602] H:77% | v=1
-[01:28:23.603] [RTC] 2026-07-18 01:28:19 Wk6 | WCode:4 T:26C 
-[01:28:23.603] H:77% | v=1
+[03:44:50.039] 
+[03:44:50.050] Welcome!
+[03:44:50.052] 
+[03:44:50.083] === [APP] App_Init start ===
+[03:44:50.085] 
+[03:44:50.128] ========== DS1302 Diagnostic ==========
+[03:44:50.180]     sec=0x45 min=0x44 hr=0x03 date=0x18
+[03:44:50.212]     mon=0x07 day=0x06 yr=0x26
+[03:44:50.246]     Oscillator: RUNNING (CH=0)
+[03:44:50.289]     Reg R/W test (write then read back):
+[03:44:50.332]     yr:  write 0x99 -> read 0x99 OK
+[03:44:50.378]     date: write 0x88 -> read 0x08 FAIL
+[03:44:50.424]     ctrl: write 0x80 -> read 0x80 WP OK
+[03:44:50.463]     Seconds ticking test (1s apart):
+[03:44:50.501]     Read1 = 0x46 (BCD 46)
+[03:44:51.538]     Read2 = 0x47 (BCD 47)
+[03:44:51.571]     Ticking OK (+1 sec in 1s)
+[03:44:51.617] ========== DS1302 Diagnostic End ==========
+[03:44:51.620] 
+[03:44:51.683] [RTC] DS1302 boot: 2026-07-18 03:4
+[03:44:51.683] 4:47 Wk6 (VALID)
+[03:44:52.121] [APP] Index_Static done, starting network...
+[03:44:53.664] [NET] +++ sent to exit transparent mode
+[03:44:55.169] AT
+[03:44:55.171] 
+[03:44:55.175] OK
+[03:44:57.689] AT+CWMODE=1
+[03:44:57.691] 
+[03:44:57.695] OK
+[03:44:57.742] [NET] Init done, state=1 (NET_WIFI_PENDING)
+[03:44:57.754] 
+[03:44:57.780] [NET] T1 start, state=1
+[03:44:57.828] [NET] AT-> AT+CWJAP="CMCC-69af","v7Xmc5Vs"
+[03:44:57.945] [RTC] 2026-07-18 03:44:53 Wk6 | WCode:99 T:26C 
+[03:44:57.945] H:74% | v=1
+[03:44:58.952] [RTC] 2026-07-18 03:44:54 Wk6 | WCode:99 T:26C 
+[03:44:58.951] H:74% | v=1
+[03:44:59.948] [RTC] 2026-07-18 03:44:55 Wk6 | WCode:99 T:26C 
+[03:44:59.948] H:74% | v=1
+[03:45:00.949] [RTC] 2026-07-18 03:44:56 Wk6 | WCode:99 T:26C 
+[03:45:00.949] H:75% | v=1
+[03:45:01.948] [RTC] 2026-07-18 03:44:57 Wk6 | WCode:99 T:26C 
+[03:45:01.948] H:74% | v=1
+[03:45:02.869] [NET] AT<- found "OK" (40 bytes rx)
+[03:45:03.383] AT+CIPMUX=0
+[03:45:03.387] 
+[03:45:03.391] OK
+[03:45:03.392] 
+[03:45:03.426] [NET] WiFi connected, state->3
+[03:45:03.542] [RTC] 2026-07-18 03:44:58 Wk6 | WCode:99 T:26C 
+[03:45:03.542] H:75% | v=1
+[03:45:03.624] 
+[03:45:03.649] [NET] T2 start, state=3
+[03:45:03.704] [NET] AT-> AT+CIPSTART="TCP","api.nowapi.com",80
+[03:45:03.892] [NET] AT<- found "CONNECT" (55 bytes rx)
+[03:45:03.943] [NET] TCP connected, entering transparent mode
+[03:45:04.060] [RTC] 2026-07-18 03:44:59 Wk6 | WCode:99 T:26C 
+[03:45:04.059] H:74% | v=1
+[03:45:04.165] [NET] AT-> AT+CIPMODE=1
+[03:45:04.369] [NET] AT<- found "OK" (21 bytes rx)
+[03:45:04.555] [NET] AT-> AT+CIPSEND
+[03:45:04.768] [NET] AT<- found ">" (22 bytes rx)
+[03:45:04.976] [NET] HTTP GET TIME sent
+[03:45:05.095] [RTC] 2026-07-18 03:45:00 Wk6 | WCode:99 T:26C 
+[03:45:05.095] H:74% | v=1
+[03:45:05.218] [NET] AT<- found "week_4" (238 bytes rx)
+[03:45:05.262] [NET] HTTP response received (238 bytes)
+[03:45:05.475] [NET] NTP parsed setTime: Y=0x26 M=0x07 D=0x18 H=0x03 Mi=0x44 S=0x54 Wk=6
+[03:45:05.581] [NET] NTP raw[238]: {"success":"1","result":{"timestamp":"1784317494","timestamp_ms
+[03:45:05.580] ":"1784317494258"
+[03:45:06.238] [RTC] 2026-07-18 03:45:01 Wk6 | WCode:99 T:26C 
+[03:45:06.238] H:74% | v=1
+[03:45:06.755] [NET] +++ sent, exiting transparent mode
+[03:45:07.239] [RTC] 2026-07-18 03:45:02 Wk6 | WCode:99 T:26C 
+[03:45:07.238] H:74% | v=1
+[03:45:07.343] [NET] AT-> AT+CIPCLOSE
+[03:45:07.554] [NET] AT<- found "CLOSED" (28 bytes rx)
+[03:45:07.604] Time compensated: +9 sec (dynamic +2, fixed +7)
+[03:45:07.684] [NET] setTime before write: Y=0x26 M=0x07 D=0x18 H=0x03 Mi=0x45 S=0x03 Wk=6
+[03:45:07.733] [NET] DS1302 NTP write OK:
+[03:45:07.829] [NET]   Before: 0x03 0x45 0x03 0x18 0x07 0x06 0x26 0x00  (sec min hr date mon day yr ctrl)
+[03:45:07.889] [NET]   Wrote:  0x03 0x45 0x03 0x18 0x07 0x06 0x26 0x80
+[03:45:07.922] [NET] TIME sync done, state->4
+[03:45:08.058] 
+[03:45:08.085] [NET] T3 start, state=4
+[03:45:08.143] [NET] AT-> AT+CIPSTART="TCP","api.seniverse.com",80
+[03:45:08.331] [NET] AT<- found "CONNECT" (58 bytes rx)
+[03:45:08.381] [NET] TCP connected, entering transparent mode
+[03:45:08.498] [RTC] 2026-07-18 03:45:03 Wk6 | WCode:99 T:26C 
+[03:45:08.498] H:75% | v=1
+[03:45:08.605] [NET] AT-> AT+CIPMODE=1
+[03:45:08.809] [NET] AT<- found "OK" (21 bytes rx)
+[03:45:08.997] [NET] AT-> AT+CIPSEND
+[03:45:09.209] [NET] AT<- found ">" (22 bytes rx)
+[03:45:09.421] [NET] HTTP GET WEATHER sent
+[03:45:09.538] [RTC] 2026-07-18 03:45:05 Wk6 | WCode:99 T:26C 
+[03:45:09.538] H:74% | v=1
+[03:45:09.667] [NET] AT<- found "last_update" (266 bytes rx)
+[03:45:09.711] [NET] HTTP response received (266 bytes)
+[03:45:09.863] Weather code: 4
+[03:45:09.882] Weather temp: 28C
+[03:45:09.999] [RTC] 2026-07-18 03:45:05 Wk6 | WCode:4 T:26C 
+[03:45:09.998] H:75% | v=1
+[03:45:10.597] [RTC] 2026-07-18 03:45:06 Wk6 | WCode:4 T:26C 
+[03:45:10.597] H:75% | v=1
+[03:45:11.114] [NET] +++ sent, exiting transparent mode
+[03:45:11.598] [RTC] 2026-07-18 03:45:07 Wk6 | WCode:4 T:26C 
+[03:45:11.598] H:74% | v=1
+[03:45:11.703] [NET] AT-> AT+CIPCLOSE
+[03:45:11.913] [NET] AT<- found "CLOSED" (28 bytes rx)
+[03:45:11.997] [NET] WEATHER fetch done, code=4 temp=28C, state->5
+[03:45:12.657] [RTC] 2026-07-18 03:45:08 Wk6 | WCode:4 T:26C 
+[03:45:12.657] H:75% | v=1
+[03:45:13.657] [RTC] 2026-07-18 03:45:09 Wk6 | WCode:4 T:26C 
+[03:45:13.657] H:74% | v=1
+[03:45:14.657] [RTC] 2026-07-18 03:45:10 Wk6 | WCode:4 T:26C 
+[03:45:14.657] H:74% | v=1
+[03:45:15.658] [RTC] 2026-07-18 03:45:11 Wk6 | WCode:4 T:26C 
+[03:45:15.658] H:75% | v=1
+[03:45:16.658] [RTC] 2026-07-18 03:45:12 Wk6 | WCode:4 T:26C 
+[03:45:16.658] H:75% | v=1
+[03:45:17.657] [RTC] 2026-07-18 03:45:13 Wk6 | WCode:4 T:26C 
+[03:45:17.657] H:75% | v=1
+[03:45:18.657] [RTC] 2026-07-18 03:45:14 Wk6 | WCode:4 T:26C 
+[03:45:18.657] H:75% | v=1
+[03:45:19.657] [RTC] 2026-07-18 03:45:15 Wk6 | WCode:4 T:26C 
+[03:45:19.657] H:75% | v=1
+[03:45:20.657] [RTC] 2026-07-18 03:45:16 Wk6 | WCode:4 T:26C 
+[03:45:20.657] H:74% | v=1
+[03:45:21.657] [RTC] 2026-07-18 03:45:17 Wk6 | WCode:4 T:26C 
+[03:45:21.657] H:74% | v=1
+[03:45:22.657] [RTC] 2026-07-18 03:45:18 Wk6 | WCode:4 T:26C 
+[03:45:22.657] H:74% | v=1
+[03:45:23.657] [RTC] 2026-07-18 03:45:19 Wk6 | WCode:4 T:26C 
+[03:45:23.657] H:74% | v=1
+[03:45:24.657] [RTC] 2026-07-18 03:45:20 Wk6 | WCode:4 T:26C 
+[03:45:24.657] H:74% | v=1
+[03:45:25.657] [RTC] 2026-07-18 03:45:21 Wk6 | WCode:4 T:26C 
+[03:45:25.657] H:74% | v=1

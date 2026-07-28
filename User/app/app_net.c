@@ -371,6 +371,16 @@ void NetTask_Run(void)
                 printf("[NET] NTP raw[%d]: %.80s\r\n",
                        (int)strlen(strEsp8266_Fram_Record.Data_RX_BUF), snippet);
             }
+
+            /* Write DS1302 immediately after parse — don't wait for +++ exit */
+            Time_Sync_From_NTP();
+
+            /* Advance state for next task */
+            if (g_net_state == NET_WIFI_OK || g_manual_refresh) {
+                g_net_state = NET_TIME_OK;
+                g_manual_refresh = 0;
+            }
+            printf("[NET] TIME sync done, state->%d\r\n", g_net_state);
         } else {
             /* Parse weather */
             char *resp = strEsp8266_Fram_Record.Data_RX_BUF;
@@ -396,6 +406,12 @@ void NetTask_Run(void)
                 }
                 printf("Weather temp: %dC\r\n", g_weather_temp);
             }
+
+            /* Display weather immediately after parse — don't wait for +++ exit */
+            Weather_Display(g_weather_code);
+            if (g_net_state == NET_TIME_OK) g_net_state = NET_READY;
+            printf("[NET] WEATHER fetch done, code=%d temp=%dC, state->%d\r\n",
+                   g_weather_code, g_weather_temp, g_net_state);
         }
 
         /* Exit transparent mode */
@@ -425,22 +441,11 @@ void NetTask_Run(void)
 
     /* ---- Done / Error ---- */
     if (g_step == NET_STEP_DONE) {
-        /* Wait for CLOSED/OK response */
+        /* Wait for CLOSED/OK response, then cleanup */
         if (Nb_Cmd_Check("CLOSED") || Nb_Cmd_Check("OK") || StepTimedOut(NET_STEP_TIMEOUT_CLOSE)) {
-            if (g_task == NET_TASK_TIME_SYNC) {
-                Time_Sync_From_NTP();
-                /* Advance to weather if init flow or manual refresh */
-                if (g_net_state == NET_WIFI_OK || g_manual_refresh) {
-                    g_net_state = NET_TIME_OK;
-                    g_manual_refresh = 0;
-                }
-                printf("[NET] TIME sync done, state->%d\r\n", g_net_state);
-            } else {
-                Weather_Display(g_weather_code);
-                if (g_net_state == NET_TIME_OK) g_net_state = NET_READY;
-                printf("[NET] WEATHER fetch done, code=%d temp=%dC, state->%d\r\n",
-                       g_weather_code, g_weather_temp, g_net_state);
-            }
+            /* Time_Sync_From_NTP() / Weather_Display() already done in NET_STEP_PARSE */
+            printf("[NET] %s connection closed\r\n",
+                   (g_task == NET_TASK_TIME_SYNC) ? "TIME" : "WEATHER");
 
             /* Cleanup buffers */
             strEsp8266_Fram_Record.InfBit.FramLength = 0;

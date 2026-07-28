@@ -22,7 +22,7 @@
 #define DEFAULT_HUMI_LOW                30
 
 /********************************** 时间补偿 **********************************/
-#define NTP_FIXED_OFFSET_SEC            7       /* nowapi server clock skew, observed ~7s behind */
+#define NTP_FIXED_OFFSET_SEC            0       /* DS1302 written immediately after parse, no fixed offset needed */
 
 /********************************** 网络重试参数 **********************************/
 #define WIFI_JOIN_TIMEOUT_MS            5000

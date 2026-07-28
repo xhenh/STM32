@@ -225,13 +225,17 @@ void App_Init(void)
 /********************************** App_Run() **********************************/
 void App_Run(void)
 {
-    uint32_t loop_tick      = 0;
-    uint8_t  key_page_prev  = 0;   /* 0 = not pressed (normalized _RD macro) */
+    uint32_t tick_100ms = 0;
+    uint32_t tick_1s    = 0;
+    uint8_t  key_page_prev     = 0;   /* 0 = not pressed */
+    uint8_t  key_refresh_prev  = 0;
 
     NetTask_Init();
 
     while (1)
     {
+        /* ===== 前台：每轮循环都跑，不门控 ===== */
+
         /* ---- KEY_PAGE (PA8): edge-detect toggle main/settings (non-blocking) ---- */
         {
             uint8_t key_page_now = KEY_PAGE_RD;
@@ -263,86 +267,52 @@ void App_Run(void)
             key_page_prev = key_page_now;
         }
 
-        /* ---- periodic tasks: run every 200ms (time_i is 10ms units) ---- */
-        if ((time_i - loop_tick) < 20) continue;
-        loop_tick = time_i;
-
-        /* DS1302 RTC: read hardware clock via Burst (once per second internally) */
-        RTC_Update();
-
-        /* Network background task: advance one step per tick */
-        NetTask_Run();
-
-        /* ===== Main Page ===== */
-        if (g_page == PAGE_MAIN)
+        /* ---- KEY_REFRESH (PA4): edge-detect trigger net sync (non-blocking) ---- */
         {
-            /* KEY_REFRESH: trigger background time+weather refresh (non-blocking) */
+            uint8_t key_refresh_now = KEY_REFRESH_RD;
+            if (key_refresh_prev == 0 && key_refresh_now == 1)
             {
-                static uint8_t key_refresh_prev = 0;
-                uint8_t key_refresh_now = KEY_REFRESH_RD;
-                if (key_refresh_prev == 0 && key_refresh_now == 1)
-                {
-                    static uint32_t key_refresh_db = 0;
-                    if ((time_i - key_refresh_db) > 50) {
-                        key_refresh_db = time_i;
-                        g_net_manual_trigger = 1;
-                        printf("[KEY] REFRESH pressed, trigger net sync\r\n");
-                    }
+                static uint32_t key_refresh_db = 0;
+                if ((time_i - key_refresh_db) > 50) {
+                    key_refresh_db = time_i;
+                    g_net_manual_trigger = 1;
+                    printf("[KEY] REFRESH pressed, trigger net sync\r\n");
                 }
-                key_refresh_prev = key_refresh_now;
             }
-
-            /* DHT11 read (for alarm check only, OLED temp shows API weather) */
-            DHT11_Read_Data(&g_temperature, &g_humidity);
-
-            /* Weekday + weather temp display */
-            Time_WeekdayDisplay(g_rtc_week);
-
-            /* OLED time display: show dashes if DS1302 never synced */
-            Dump_Display();
-            if (g_rtc_valid)
-            {
-                OLED_ShowNum(5,  0, g_rtc_year/100,  2, 16);
-                OLED_ShowNum(21, 0, g_rtc_year%100,  2, 16);
-                OLED_ShowNum(62, 0, g_rtc_mon,       2, 16);
-                OLED_ShowNum(99, 0, g_rtc_day,       2, 16);
-                OLED_ShowNum(30, 6, g_rtc_hour,      2, 16);
-                OLED_ShowNum(59, 6, g_rtc_min,       2, 16);
-                OLED_ShowNum(86, 6, g_rtc_sec,       2, 16);
-            }
-
-            /* Alarm check */
-            if ((g_temperature > g_temp_high || g_temperature < g_temp_low) ||
-                (g_humidity    > g_humi_high || g_humidity    < g_humi_low))
-            {
-                LED1 = ~LED1;
-            }
-            else
-            {
-                LED1 = 0;
-            }
+            key_refresh_prev = key_refresh_now;
         }
 
-        /* ===== Settings Page ===== */
-        if (g_page == PAGE_SETTINGS)
+        /* ===== 中台：每 100ms 执行 ===== */
+        if ((time_i - tick_100ms) >= 10)
         {
-            Settings_Run();
+            tick_100ms = time_i;
 
-            if (g_set_mode == SET_NORMAL)
+            /* Network background task: advance one step per tick */
+            NetTask_Run();
+
+            /* ===== Main Page ===== */
+            if (g_page == PAGE_MAIN)
             {
+                /* DHT11 read (for alarm check only, OLED temp shows API weather) */
                 DHT11_Read_Data(&g_temperature, &g_humidity);
-                OLED_ShowCHinese(0,  0, 76);
-                OLED_ShowCHinese(16, 0, 78);
-                OLED_ShowString(32, 0, ":", 16);
-                OLED_ShowNum(48, 0, g_temperature, 2, 16);
-                OLED_ShowCHinese(64, 0, 14);
 
-                OLED_ShowCHinese(0,  2, 77);
-                OLED_ShowCHinese(16, 2, 78);
-                OLED_ShowString(32, 2, ":", 16);
-                OLED_ShowNum(48, 2, g_humidity, 2, 16);
-                OLED_ShowCHinese(64, 2, 15);
+                /* Weekday + weather temp display */
+                Time_WeekdayDisplay(g_rtc_week);
 
+                /* OLED time display: show dashes if DS1302 never synced */
+                Dump_Display();
+                if (g_rtc_valid)
+                {
+                    OLED_ShowNum(5,  0, g_rtc_year/100,  2, 16);
+                    OLED_ShowNum(21, 0, g_rtc_year%100,  2, 16);
+                    OLED_ShowNum(62, 0, g_rtc_mon,       2, 16);
+                    OLED_ShowNum(99, 0, g_rtc_day,       2, 16);
+                    OLED_ShowNum(30, 6, g_rtc_hour,      2, 16);
+                    OLED_ShowNum(59, 6, g_rtc_min,       2, 16);
+                    OLED_ShowNum(86, 6, g_rtc_sec,       2, 16);
+                }
+
+                /* Alarm check */
                 if ((g_temperature > g_temp_high || g_temperature < g_temp_low) ||
                     (g_humidity    > g_humi_high || g_humidity    < g_humi_low))
                 {
@@ -353,6 +323,45 @@ void App_Run(void)
                     LED1 = 0;
                 }
             }
+
+            /* ===== Settings Page ===== */
+            if (g_page == PAGE_SETTINGS)
+            {
+                Settings_Run();
+
+                if (g_set_mode == SET_NORMAL)
+                {
+                    DHT11_Read_Data(&g_temperature, &g_humidity);
+                    OLED_ShowCHinese(0,  0, 76);
+                    OLED_ShowCHinese(16, 0, 78);
+                    OLED_ShowString(32, 0, ":", 16);
+                    OLED_ShowNum(48, 0, g_temperature, 2, 16);
+                    OLED_ShowCHinese(64, 0, 14);
+
+                    OLED_ShowCHinese(0,  2, 77);
+                    OLED_ShowCHinese(16, 2, 78);
+                    OLED_ShowString(32, 2, ":", 16);
+                    OLED_ShowNum(48, 2, g_humidity, 2, 16);
+                    OLED_ShowCHinese(64, 2, 15);
+
+                    if ((g_temperature > g_temp_high || g_temperature < g_temp_low) ||
+                        (g_humidity    > g_humi_high || g_humidity    < g_humi_low))
+                    {
+                        LED1 = ~LED1;
+                    }
+                    else
+                    {
+                        LED1 = 0;
+                    }
+                }
+            }
+        }
+
+        /* ===== 后台：每 1s 执行 ===== */
+        if ((time_i - tick_1s) >= 100)
+        {
+            tick_1s = time_i;
+            RTC_Update();   /* 读 DS1302 → g_rtc_* */
         }
     }
 }
