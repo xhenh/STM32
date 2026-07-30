@@ -2,14 +2,15 @@
 
 
  /**
-  * @brief  USARTx GPIO ÅäÖÃ,¹¤×÷Ä£Ê½ÅäÖÃ¡£115200 8-N-1
-  * @param  ÎÞ
-  * @retval ÎÞ
+  * @brief  USARTx GPIO ï¿½ï¿½ï¿½ï¿½,ï¿½ï¿½ï¿½ï¿½Ä£Ê½ï¿½ï¿½ï¿½Ã¡ï¿½115200 8-N-1
+  * @param  ï¿½ï¿½
+  * @retval ï¿½ï¿½
   */
 void USARTx_Config(void)
 {
 	GPIO_InitTypeDef GPIO_InitStructure;
 	USART_InitTypeDef USART_InitStructure;
+	NVIC_InitTypeDef NVIC_InitStructure;
 	
 	/* config USART1 clock */
 	macUSART_APBxClock_FUN(macUSART_CLK, ENABLE);
@@ -35,26 +36,34 @@ void USARTx_Config(void)
 	USART_InitStructure.USART_Mode = USART_Mode_Rx | USART_Mode_Tx;
 	USART_Init(macUSARTx, &USART_InitStructure);
 	
+	USART_ITConfig(macUSARTx, USART_IT_RXNE, ENABLE);
+	
+	NVIC_InitStructure.NVIC_IRQChannel                   = USART1_IRQn;
+	NVIC_InitStructure.NVIC_IRQChannelPreemptionPriority  = 2;
+	NVIC_InitStructure.NVIC_IRQChannelSubPriority         = 0;
+	NVIC_InitStructure.NVIC_IRQChannelCmd                 = ENABLE;
+	NVIC_Init(&NVIC_InitStructure);
+	
 	USART_Cmd(macUSARTx, ENABLE);
 	
 }
 
-/// ÖØ¶¨Ïòc¿âº¯Êýprintfµ½USART1
+/// ï¿½Ø¶ï¿½ï¿½ï¿½cï¿½âº¯ï¿½ï¿½printfï¿½ï¿½USART1
 int fputc(int ch, FILE *f)
 {
-		/* ·¢ËÍÒ»¸ö×Ö½ÚÊý¾Ýµ½USART1 */
+		/* ï¿½ï¿½ï¿½ï¿½Ò»ï¿½ï¿½ï¿½Ö½ï¿½ï¿½ï¿½ï¿½Ýµï¿½USART1 */
 		USART_SendData(macUSARTx, (uint8_t) ch);
 		
-		/* µÈ´ý·¢ËÍÍê±Ï */
+		/* ï¿½È´ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ */
 		while (USART_GetFlagStatus(macUSARTx, USART_FLAG_TXE) == RESET);		
 	 
 		return (ch);
 }
 
-/// ÖØ¶¨Ïòc¿âº¯Êýscanfµ½USART1
+/// ï¿½Ø¶ï¿½ï¿½ï¿½cï¿½âº¯ï¿½ï¿½scanfï¿½ï¿½USART1
 int fgetc(FILE *f)
 {
-		/* µÈ´ý´®¿Ú1ÊäÈëÊý¾Ý */
+		/* ï¿½È´ï¿½ï¿½ï¿½ï¿½ï¿½1ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ */
 		while (USART_GetFlagStatus(macUSARTx, USART_FLAG_RXNE) == RESET);
 
 		return (int)USART_ReceiveData(macUSARTx);

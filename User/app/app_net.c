@@ -141,7 +141,12 @@ static NetTask_t GetPending(void)
 
     if (g_net_manual_trigger) {
         g_net_manual_trigger = 0;
-        g_manual_refresh = 1;               /* trigger weather after time */
+        g_manual_refresh = 1;
+        /* ESP was power-cycled during stop: force WiFi rejoin first */
+        if (g_net_state < NET_WIFI_OK || g_stop_woke_up) {
+            g_stop_woke_up = 0;
+            return NET_TASK_WIFI_JOIN;
+        }
         return NET_TASK_TIME_SYNC;   /* manual refresh = time + weather */
     }
     /* initial sequence: WiFi → Time → Weather */

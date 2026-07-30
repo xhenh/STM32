@@ -25,4 +25,3 @@
 ..\..\output\bsp_stop.o: ..\..\User\sys.h
 ..\..\output\bsp_stop.o: ..\..\User\app/app.h
 ..\..\output\bsp_stop.o: ..\..\User\config.h
-..\..\output\bsp_stop.o: ..\..\User\app/app_net.h

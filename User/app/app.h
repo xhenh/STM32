@@ -43,7 +43,8 @@ typedef enum {
 } NetState_t;
 
 /********************************** Stop Mode **********************************/
-#define STOP_TIMEOUT_TICK   3000    /* 10s in 10ms units (1000 * 10ms = 10s) */
+extern volatile uint32_t g_stop_timeout_tick;   /* stop timeout in 10ms units, set via serial */
+extern volatile uint8_t  g_stop_woke_up;         /* set after stop wakeup, cleared on first REFRESH */
 
 /********************************** EXTI 按键请求标志 (ISR 维护, 主循环读取) **********************************/
 extern volatile uint8_t g_key_page_req;       /* ISR toggles 0↔1 each press; 0=PAGE_MAIN, 1=PAGE_SETTINGS */

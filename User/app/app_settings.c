@@ -39,9 +39,12 @@ void KEY_Init(void)
     NVIC_InitStructure.NVIC_IRQChannelCmd                 = ENABLE;
     NVIC_Init(&NVIC_InitStructure);
 
-    /* ---- EXTI: PA8 falling edge (KEY_PAGE) ---- */
+    /* ---- EXTI: PA5/6/7/8 falling edge (KEY_SET/UP/DOWN/PAGE) ---- */
+    GPIO_EXTILineConfig(GPIO_PortSourceGPIOA, GPIO_PinSource5);
+    GPIO_EXTILineConfig(GPIO_PortSourceGPIOA, GPIO_PinSource6);
+    GPIO_EXTILineConfig(GPIO_PortSourceGPIOA, GPIO_PinSource7);
     GPIO_EXTILineConfig(GPIO_PortSourceGPIOA, GPIO_PinSource8);
-    EXTI_InitStructure.EXTI_Line    = EXTI_Line8;
+    EXTI_InitStructure.EXTI_Line    = EXTI_Line5 | EXTI_Line6 | EXTI_Line7 | EXTI_Line8;
     EXTI_InitStructure.EXTI_Mode    = EXTI_Mode_Interrupt;
     EXTI_InitStructure.EXTI_Trigger = EXTI_Trigger_Falling;
     EXTI_InitStructure.EXTI_LineCmd = ENABLE;

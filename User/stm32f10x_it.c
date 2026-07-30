@@ -36,6 +36,27 @@
 #include "bsp_key.h" 
 #include "app/app.h"
 
+/********************************** USART1 RX ring buffer **********************************/
+#define UART1_RX_BUF_SIZE   16
+static volatile uint8_t  uart1_rx_buf[UART1_RX_BUF_SIZE];
+static volatile uint8_t  uart1_rx_wr = 0;
+static volatile uint8_t  uart1_rx_rd = 0;
+volatile uint32_t        uart1_isr_count = 0;   /* debug: incremented each ISR entry */
+
+uint8_t UART1_RxAvailable(void)
+{
+    return (uart1_rx_wr != uart1_rx_rd);
+}
+
+uint8_t UART1_ReadByte(void)
+{
+    uint8_t c;
+    if (uart1_rx_rd == uart1_rx_wr) return 0;
+    c = uart1_rx_buf[uart1_rx_rd];
+    uart1_rx_rd = (uart1_rx_rd + 1) % UART1_RX_BUF_SIZE;
+    return c;
+}
+
 /** @addtogroup STM32F10x_StdPeriph_Template
   * @{
   */
@@ -182,7 +203,20 @@ void EXTI4_IRQHandler(void)
 void EXTI9_5_IRQHandler(void)
 {
     static uint32_t last_tick = 0;
+    uint8_t triggered = 0;
 
+    if (EXTI_GetITStatus(EXTI_Line5) != RESET) {
+        triggered = 1;
+        EXTI_ClearITPendingBit(EXTI_Line5);
+    }
+    if (EXTI_GetITStatus(EXTI_Line6) != RESET) {
+        triggered = 1;
+        EXTI_ClearITPendingBit(EXTI_Line6);
+    }
+    if (EXTI_GetITStatus(EXTI_Line7) != RESET) {
+        triggered = 1;
+        EXTI_ClearITPendingBit(EXTI_Line7);
+    }
     if (EXTI_GetITStatus(EXTI_Line8) != RESET)
     {
         /* 100ms debounce, then toggle page target */
@@ -192,8 +226,28 @@ void EXTI9_5_IRQHandler(void)
             g_key_page_req ^= 1;
             g_last_activity_tick = time_i;
             printf("[KEY] PAGE -> %s\r\n", g_key_page_req ? "SETTINGS" : "MAIN");
+            triggered = 1;
         }
         EXTI_ClearITPendingBit(EXTI_Line8);
+    }
+
+    if (triggered) {
+        g_last_activity_tick = time_i;
+    }
+}
+
+/********************************** USART1 RX Interrupt (serial commands) **********************************/
+void USART1_IRQHandler(void)
+{
+    uint8_t c;
+    uint8_t next_wr;
+    if (USART_GetITStatus(USART1, USART_IT_RXNE) != RESET) {
+        c = USART_ReceiveData(USART1);
+        next_wr = (uart1_rx_wr + 1) % UART1_RX_BUF_SIZE;
+        if (next_wr != uart1_rx_rd) {
+            uart1_rx_buf[uart1_rx_wr] = c;
+            uart1_rx_wr = next_wr;
+        }
     }
 }
 

@@ -6,7 +6,6 @@
 #include "oled.h"
 #include "LED.h"
 #include "app/app.h"
-#include "app/app_net.h"
 #include "stdio.h"
 
 void StopMode_Enter(void)
@@ -21,15 +20,15 @@ void StopMode_Enter(void)
     SysTick->CTRL &= ~SysTick_CTRL_ENABLE_Msk;
     TIM_Cmd(BASIC_TIM, DISABLE);
 
-    /* ---- 3. Enter Stop mode (HSI auto-selected, HSE/PLL off) ---- */
+    /* ---- 3. Enter Stop mode ---- */
     RCC_APB1PeriphClockCmd(RCC_APB1Periph_PWR, ENABLE);
     PWR_EnterSTOPMode(PWR_Regulator_LowPower, PWR_STOPEntry_WFI);
 
     /* ================================================================
-     * Woke up! System clock is HSI (8MHz). Restore HSE + PLL → 72MHz.
+     * Woke up! Restore clocks and peripherals to previous running state.
      * ================================================================ */
 
-    /* ---- 4. Restore HSE + PLL system clock ---- */
+    /* ---- 4. Restore system clock (HSI→HSE+PLL) ---- */
     RCC_HSEConfig(RCC_HSE_ON);
     while (RCC_GetFlagStatus(RCC_FLAG_HSERDY) == RESET);
     RCC_PLLCmd(ENABLE);
@@ -45,19 +44,9 @@ void StopMode_Enter(void)
     OLED_Init();
     OLED_Clear();
 
-    /* ---- 7. Re-init ESP8266 ---- */
+    /* ---- 7. Power ESP8266 back on (WiFi was lost, flag for next REFRESH) ---- */
     macESP8266_CH_ENABLE();
-    Delay_ms(500);
-    ESP8266_Init();
-    macESP8266_Usart("+++");
-    Delay_ms(1500);
-    ESP8266_AT_Test();
-    ESP8266_Net_Mode_Choose(STA);
+    g_stop_woke_up = 1;   /* RAM preserved, but ESP was power-cycled */
 
-    /* ---- 8. Reset network state for reconnection ---- */
-    g_net_state = NET_WIFI_PENDING;
-    NetTask_Init();
-
-    LED1 = 1;
-    printf("\r\n=== [STOP] Woke up, peripherals restored ===\r\n");
+    printf("\r\n=== [STOP] Woke up ===\r\n");
 }

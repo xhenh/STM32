@@ -15,6 +15,7 @@
 #include "LED.h"
 #include "dht11.h"
 #include "bsp_stop.h"
+#include <stdlib.h>
 
 /********************************** Global State **********************************/
 Page_t          g_page          = PAGE_MAIN;
@@ -33,6 +34,8 @@ uint32_t        g_ntp_parse_tick = 0;    /* time_i captured when NTP response pa
 volatile uint8_t g_key_page_req    = 0;   /* EXTI ISR toggles, main loop compares */
 volatile uint8_t g_key_refresh_req  = 0;   /* EXTI ISR → main loop: net refresh requested */
 volatile uint32_t g_last_activity_tick = 0; /* updated by key ISRs, used for stop-mode timeout */
+volatile uint32_t g_stop_timeout_tick = 2000;   /* stop timeout in 10ms units, default 10s, set via serial */
+volatile uint8_t  g_stop_woke_up = 0;             /* set after stop wakeup, cleared on first REFRESH */
 
 /********************************** DS1302 RTC (hardware clock — absolute authority) **********************************/
 uint16_t g_rtc_year = 2000;
@@ -261,6 +264,38 @@ void App_Run(void)
             printf("[KEY] REFRESH pressed, trigger net sync\r\n");
         }
 
+        /* ===== Serial input: set stop timeout (runs every loop iteration, MUST be before stop check) ===== */
+        {
+            static char   ser_buf[12];
+            static uint8_t ser_idx = 0;
+            static uint32_t ser_last_rx_tick = 0;
+            uint32_t secs;
+
+            while (UART1_RxAvailable()) {
+                char c = (char)UART1_ReadByte();
+                ser_last_rx_tick = time_i;   /* remember when we last got a byte */
+                if (c >= '0' && c <= '9') {
+                    if (ser_idx < sizeof(ser_buf) - 1)
+                        ser_buf[ser_idx++] = c;
+                } else {
+                    ser_idx = 0;   /* unknown byte: discard */
+                }
+            }
+
+            /* If 200ms passed since last byte and we have digits, try to parse */
+            if (ser_idx > 0 && (time_i - ser_last_rx_tick) >= 20) {
+                ser_buf[ser_idx] = '\0';
+                secs = atoi(ser_buf);
+                if (secs > 0 && secs <= 3600) {
+                    g_stop_timeout_tick = secs * 100;
+                    printf("[STOP] Timeout set to %lu s\r\n", secs);
+                } else {
+                    printf("[STOP] Invalid: \"%s\"\r\n", ser_buf);
+                }
+                ser_idx = 0;
+            }
+        }
+
         /* ===== 中台：每 100ms 执行 ===== */
         if ((time_i - tick_100ms) >= 10)
         {
@@ -335,10 +370,10 @@ void App_Run(void)
                 }
             }
 
-            /* ===== Stop Mode: enter if idle 3 min on main page with network ready ===== */
+            /* ===== Stop Mode: enter if idle on main page with network ready ===== */
             if (g_net_state == NET_READY &&
                 g_page == PAGE_MAIN &&
-                (time_i - g_last_activity_tick) >= STOP_TIMEOUT_TICK)
+                (time_i - g_last_activity_tick) >= g_stop_timeout_tick)
             {
                 printf("[STOP] Idle timeout, entering Stop mode...\r\n");
                 StopMode_Enter();
@@ -347,6 +382,7 @@ void App_Run(void)
                 Weather_Display(g_weather_code);
                 g_last_activity_tick = time_i;  /* reset timer */
             }
+
         }
 
         /* ===== 后台：每 1s 执行 ===== */

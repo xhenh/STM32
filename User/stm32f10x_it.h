@@ -46,6 +46,10 @@ void PendSV_Handler(void);
 void SysTick_Handler(void);
 
 extern volatile uint32_t time_i;
+extern volatile uint32_t uart1_isr_count;
+
+uint8_t UART1_RxAvailable(void);
+uint8_t UART1_ReadByte(void);
 
 	 
 #ifdef __cplusplus
