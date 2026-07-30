@@ -42,9 +42,9 @@ typedef enum {
     NET_READY         = 5,    /* all ready */
 } NetState_t;
 
-/********************************** EXTI 按键请求标志 (ISR 置1, 主循环清0) **********************************/
-extern volatile uint8_t g_key_page_req;       /* KEY_PAGE pressed → ISR sets to 1 */
-extern volatile uint8_t g_key_refresh_req;    /* KEY_REFRESH pressed → ISR sets to 1 */
+/********************************** EXTI 按键请求标志 (ISR 维护, 主循环读取) **********************************/
+extern volatile uint8_t g_key_page_req;       /* ISR toggles 0↔1 each press; 0=PAGE_MAIN, 1=PAGE_SETTINGS */
+extern volatile uint8_t g_key_refresh_req;    /* KEY_REFRESH pressed → ISR sets to 1, main loop clears */
 
 /********************************** 全局状态变量 **********************************/
 extern Page_t           g_page;

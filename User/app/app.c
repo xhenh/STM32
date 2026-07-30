@@ -29,8 +29,8 @@ uint8_t         g_humidity      = 0;
 char            cStr[1500]      = {0};   /* shared HTTP buffer */
 uint32_t        g_ntp_parse_tick = 0;    /* time_i captured when NTP response parsed */
 
-volatile uint8_t g_key_page_req    = 0;   /* EXTI ISR → main loop: page switch requested */
-volatile uint8_t g_key_refresh_req = 0;   /* EXTI ISR → main loop: net refresh requested */
+volatile uint8_t g_key_page_req    = 0;   /* EXTI ISR toggles, main loop compares */
+volatile uint8_t g_key_refresh_req  = 0;   /* EXTI ISR → main loop: net refresh requested */
 
 /********************************** DS1302 RTC (hardware clock — absolute authority) **********************************/
 uint16_t g_rtc_year = 2000;
@@ -237,25 +237,16 @@ void App_Run(void)
     {
         /* ===== 前台：EXIT 中断驱动的按键标志检查 (最高响应优先级) ===== */
 
-        /* ---- KEY_PAGE: EXTI on PA8, ISR sets g_key_page_req ---- */
-        if (g_key_page_req)
+        /* ---- KEY_PAGE: EXTI on PA8, ISR toggles g_key_page_req (0↔1) ---- */
+        if (g_page != (Page_t)g_key_page_req)
         {
-            g_key_page_req = 0;
+            g_page = (Page_t)g_key_page_req;
+            g_set_mode = SET_NORMAL;
+            OLED_Clear();
             if (g_page == PAGE_MAIN)
             {
-                g_page = PAGE_SETTINGS;
-                g_set_mode = SET_NORMAL;
-                OLED_Clear();
-                printf("[KEY] PAGE -> SETTINGS\r\n");
-            }
-            else
-            {
-                g_page = PAGE_MAIN;
-                g_set_mode = SET_NORMAL;
-                OLED_Clear();
                 Index_Static();
                 Weather_Display(g_weather_code);
-                printf("[KEY] PAGE -> MAIN\r\n");
             }
             LED1 = 1;
         }

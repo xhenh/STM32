@@ -183,11 +183,12 @@ void EXTI9_5_IRQHandler(void)
 
     if (EXTI_GetITStatus(EXTI_Line8) != RESET)
     {
-        /* 100ms debounce */
+        /* 100ms debounce, then toggle page target */
         if ((time_i - last_tick) > 10)
         {
             last_tick = time_i;
-            g_key_page_req = 1;
+            g_key_page_req ^= 1;
+            printf("[KEY] PAGE -> %s\r\n", g_key_page_req ? "SETTINGS" : "MAIN");
         }
         EXTI_ClearITPendingBit(EXTI_Line8);
     }
