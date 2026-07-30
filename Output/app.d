@@ -31,3 +31,4 @@
 ..\..\output\app.o: ..\..\User\LED.h
 ..\..\output\app.o: ..\..\User\sys.h
 ..\..\output\app.o: ..\..\User\dht11.h
+..\..\output\app.o: ..\..\User\bsp_stop.h

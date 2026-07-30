@@ -616,6 +616,16 @@
               <FilePath>..\..\User\bsp_TiMbase.c</FilePath>
             </File>
             <File>
+              <FileName>bsp_stop.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\..\User\bsp_stop.c</FilePath>
+            </File>
+            <File>
+              <FileName>bsp_stop.h</FileName>
+              <FileType>5</FileType>
+              <FilePath>..\..\User\bsp_stop.h</FilePath>
+            </File>
+            <File>
               <FileName>ds1302.c</FileName>
               <FileType>1</FileType>
               <FilePath>..\..\User\DS1302\ds1302.c</FilePath>

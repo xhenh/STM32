@@ -36,6 +36,7 @@
 "..\..\output\bsp_pcf8563.o"
 "..\..\output\bsp_key.o"
 "..\..\output\bsp_timbase.o"
+"..\..\output\bsp_stop.o"
 "..\..\output\ds1302.o"
 "..\..\output\led.o"
 "..\..\output\sys.o"

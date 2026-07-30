@@ -151,6 +151,7 @@ void SysTick_Handler(void)
 
 
 volatile uint32_t time_i;
+
 void  BASIC_TIM_IRQHandler (void)
 {
 	if ( TIM_GetITStatus( BASIC_TIM, TIM_IT_Update) != RESET ) 
@@ -172,6 +173,7 @@ void EXTI4_IRQHandler(void)
         {
             last_tick = time_i;
             g_key_refresh_req = 1;
+            g_last_activity_tick = time_i;
         }
         EXTI_ClearITPendingBit(EXTI_Line4);
     }
@@ -188,6 +190,7 @@ void EXTI9_5_IRQHandler(void)
         {
             last_tick = time_i;
             g_key_page_req ^= 1;
+            g_last_activity_tick = time_i;
             printf("[KEY] PAGE -> %s\r\n", g_key_page_req ? "SETTINGS" : "MAIN");
         }
         EXTI_ClearITPendingBit(EXTI_Line8);

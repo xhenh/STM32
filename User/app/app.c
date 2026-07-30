@@ -14,6 +14,7 @@
 #include "ds1302.h"
 #include "LED.h"
 #include "dht11.h"
+#include "bsp_stop.h"
 
 /********************************** Global State **********************************/
 Page_t          g_page          = PAGE_MAIN;
@@ -31,6 +32,7 @@ uint32_t        g_ntp_parse_tick = 0;    /* time_i captured when NTP response pa
 
 volatile uint8_t g_key_page_req    = 0;   /* EXTI ISR toggles, main loop compares */
 volatile uint8_t g_key_refresh_req  = 0;   /* EXTI ISR → main loop: net refresh requested */
+volatile uint32_t g_last_activity_tick = 0; /* updated by key ISRs, used for stop-mode timeout */
 
 /********************************** DS1302 RTC (hardware clock — absolute authority) **********************************/
 uint16_t g_rtc_year = 2000;
@@ -331,6 +333,19 @@ void App_Run(void)
                         LED1 = 0;
                     }
                 }
+            }
+
+            /* ===== Stop Mode: enter if idle 3 min on main page with network ready ===== */
+            if (g_net_state == NET_READY &&
+                g_page == PAGE_MAIN &&
+                (time_i - g_last_activity_tick) >= STOP_TIMEOUT_TICK)
+            {
+                printf("[STOP] Idle timeout, entering Stop mode...\r\n");
+                StopMode_Enter();
+                /* Restore display after wakeup */
+                Index_Static();
+                Weather_Display(g_weather_code);
+                g_last_activity_tick = time_i;  /* reset timer */
             }
         }
 
