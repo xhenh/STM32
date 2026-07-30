@@ -34,6 +34,7 @@
 #include "bsp_pcf8563.h"
 #include "oled.h"
 #include "bsp_key.h" 
+#include "app/app.h"
 
 /** @addtogroup STM32F10x_StdPeriph_Template
   * @{
@@ -159,6 +160,39 @@ void  BASIC_TIM_IRQHandler (void)
 	}
 }
 
+/********************************** EXTI Interrupt Handlers (keys, highest priority) **********************************/
+void EXTI4_IRQHandler(void)
+{
+    static uint32_t last_tick = 0;
+
+    if (EXTI_GetITStatus(EXTI_Line4) != RESET)
+    {
+        /* 100ms debounce */
+        if ((time_i - last_tick) > 10)
+        {
+            last_tick = time_i;
+            g_key_refresh_req = 1;
+        }
+        EXTI_ClearITPendingBit(EXTI_Line4);
+    }
+}
+
+void EXTI9_5_IRQHandler(void)
+{
+    static uint32_t last_tick = 0;
+
+    if (EXTI_GetITStatus(EXTI_Line8) != RESET)
+    {
+        /* 100ms debounce */
+        if ((time_i - last_tick) > 10)
+        {
+            last_tick = time_i;
+            g_key_page_req = 1;
+        }
+        EXTI_ClearITPendingBit(EXTI_Line8);
+    }
+}
+
 /******************************************************************************/
 /*                 STM32F10x Peripherals Interrupt Handlers                   */
 /*  Add here the Interrupt Handler for the used peripheral(s) (PPP), for the  */
@@ -178,16 +212,16 @@ void macESP8266_USART_INT_FUN ( void )
 	{
 		ucCh  = USART_ReceiveData( macESP8266_USARTx );
 		
-		if ( strEsp8266_Fram_Record .InfBit .FramLength < ( RX_BUF_MAX_LEN - 1 ) )                       //Ô¤Áô1¸ö×Ö½ÚÐ´½áÊø·û
+		if ( strEsp8266_Fram_Record .InfBit .FramLength < ( RX_BUF_MAX_LEN - 1 ) )                       //Ô¤ï¿½ï¿½1ï¿½ï¿½ï¿½Ö½ï¿½Ð´ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
 			strEsp8266_Fram_Record .Data_RX_BUF [ strEsp8266_Fram_Record .InfBit .FramLength ++ ]  = ucCh;
 
 	}
 	 	 
-	if ( USART_GetITStatus( macESP8266_USARTx, USART_IT_IDLE ) == SET )                                         //Êý¾ÝÖ¡½ÓÊÕÍê±Ï
+	if ( USART_GetITStatus( macESP8266_USARTx, USART_IT_IDLE ) == SET )                                         //ï¿½ï¿½ï¿½ï¿½Ö¡ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
 	{
     strEsp8266_Fram_Record .InfBit .FramFinishFlag = 1;
 		
-		ucCh = USART_ReceiveData( macESP8266_USARTx );                                                              //ÓÉÈí¼þÐòÁÐÇå³ýÖÐ¶Ï±êÖ¾Î»(ÏÈ¶ÁUSART_SR£¬È»ºó¶ÁUSART_DR)
+		ucCh = USART_ReceiveData( macESP8266_USARTx );                                                              //ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ð¶Ï±ï¿½Ö¾Î»(ï¿½È¶ï¿½USART_SRï¿½ï¿½È»ï¿½ï¿½ï¿½USART_DR)
 	
 		ucTcpClosedFlag = strstr ( strEsp8266_Fram_Record .Data_RX_BUF, "CLOSED\r\n" ) ? 1 : 0;
 		

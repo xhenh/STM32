@@ -1,0 +1,446 @@
+
+[17:11:48.519]收←◆
+Welcome!
+
+=== [APP] App_Init start ===
+
+========== DS1302 Diagnostic ==========
+    sec=0x47 min=0x11 hr=0x17 date=0x30
+    mon=0x07 day=0x04 yr=0x26
+    Oscillator: RUNNING (CH=0)
+    Reg R/W test (write then read back):
+    yr:  write 0x99 -> read 0x99 OK
+    date: write 0x88 -> read 0x08 FAIL
+    ctrl: write 0x80 -> read 0x80 WP OK
+    Seconds ticking test (1s apart):
+    Read1 = 0x47 (BCD 47)
+
+[17:11:49.993]收←◆    Read2 = 0x48 (BCD 48)
+    Ticking OK (+1 sec in 1s)
+========== DS1302 Diagnostic End ==========
+
+[RTC] DS1302 boot: 2026-07-30 17:11:49 Wk4 (VALID)
+
+[17:11:50.556]收←◆[APP] Index_Static done, starting network...
+
+[17:11:52.104]收←◆[NET] +++ sent to exit transparent mode
+
+[17:11:53.645]收←◆AT
+
+OK
+
+[17:11:56.157]收←◆AT+CWMODE=1
+
+OK
+[NET] Init done, state=1 (NET_WIFI_PENDING)
+
+[NET] T1 start, state=1
+[NET] AT-> AT+CWJAP="CMCC-69af","v7Xmc5Vs"
+
+[17:11:56.355]收←◆[RTC] 2026-07-30 17:11:49 Wk4 | WCode:99 T:28C H:84% | v=1
+
+[17:11:56.562]收←◆[RTC] 2026-07-30 17:11:55 Wk4 | WCode:99 T:28C H:84% | v=1
+
+[17:11:57.580]收←◆[RTC] 2026-07-30 17:11:56 Wk4 | WCode:99 T:28C H:84% | v=1
+
+[17:11:58.601]收←◆[RTC] 2026-07-30 17:11:57 Wk4 | WCode:99 T:28C H:84% | v=1
+
+[17:11:59.690]收←◆[KEY] PAGE -> SETTINGS
+
+[17:12:00.499]收←◆[KEY] PAGE -> MAIN
+
+[17:12:00.574]收←◆[RTC] 2026-07-30 17:11:58 Wk4 | WCode:99 T:28C H:84% | v=1
+
+[17:12:00.917]收←◆[RTC] 2026-07-30 17:11:59 Wk4 | WCode:99 T:28C H:84% | v=1
+
+[17:12:01.598]收←◆[KEY] PAGE -> SETTINGS
+
+[NET] WiFi FAIL, state->2
+
+[17:12:01.770]收←◆
+[NET] T1 start, state=2
+[NET] AT-> AT+CWJAP="CMCC-69af","v7Xmc5Vs"
+
+[17:12:02.512]收←◆[KEY] PAGE -> MAIN
+
+[17:12:02.587]收←◆[RTC] 2026-07-30 17:12:00 Wk4 | WCode:99 T:28C H:84% | v=1
+
+[17:12:03.064]收←◆[RTC] 2026-07-30 17:12:01 Wk4 | WCode:99 T:28C H:84% | v=1
+
+[17:12:04.153]收←◆[KEY] PAGE -> SETTINGS
+
+[17:12:05.431]收←◆[KEY] PAGE -> MAIN
+
+[17:12:05.507]收←◆[RTC] 2026-07-30 17:12:03 Wk4 | WCode:99 T:28C H:84% | v=1
+
+[17:12:05.714]收←◆[RTC] 2026-07-30 17:12:04 Wk4 | WCode:99 T:28C H:85% | v=1
+
+[17:12:06.804]收←◆[KEY] PAGE -> SETTINGS
+[NET] AT<- found "OK" (86 bytes rx)
+
+[17:12:07.367]收←◆AT+CIPMUX=0
+
+OK
+
+[NET] WiFi connected, state->3
+
+[17:12:07.551]收←◆
+[NET] T2 start, state=3
+[NET] AT-> AT+CIPSTART="TCP","api.nowapi.com",80
+
+[17:12:07.749]收←◆[NET] AT<- found "CONNECT" (55 bytes rx)
+[NET] TCP connected, entering transparent mode
+
+[17:12:07.963]收←◆[NET] AT-> AT+CIPMODE=1
+
+[17:12:08.105]收←◆[NET] AT<- found "OK" (21 bytes rx)
+
+[17:12:08.680]收←◆[KEY] PAGE -> MAIN
+[NET] AT-> AT+CIPSEND
+
+[17:12:08.780]收←◆[RTC] 2026-07-30 17:12:06 Wk4 | WCode:99 T:28C H:85% | v=1
+
+[17:12:08.931]收←◆[NET] AT<- found ">" (22 bytes rx)
+
+[17:12:09.023]收←◆[RTC] 2026-07-30 17:12:07 Wk4 | WCode:99 T:28C H:85% | v=1
+
+[17:12:09.174]收←◆[NET] HTTP GET TIME sent
+
+[17:12:09.337]收←◆[NET] AT<- found "week_4" (238 bytes rx)
+[NET] HTTP response received (238 bytes)
+
+[17:12:09.558]收←◆[NET] NTP parsed setTime: Y=0x26 M=0x07 D=0x30 H=0x17 Mi=0x12 S=0x09 Wk=4
+[NET] NTP raw[238]: {"success":"1","result":{"timestamp":"1785402729","timestamp_ms":"1785402729156"
+Time compensated: +0 sec (dynamic +0, fixed +0)
+[NET] setTime before write: Y=0x26 M=0x07 D=0x30 H=0x17 Mi=0x12 S=0x09 Wk=4
+[NET] DS1302 NTP write OK:
+[NET]   Before: 0x08 0x12 0x17 0x30 0x07 0x04 0x26 0x20  (sec min hr date mon day yr ctrl)
+[NET]   Wrote:  0x09 0x12 0x17 0x30 0x07 0x04 0x26 0x80
+[NET] TIME sync done, state->4
+
+[17:12:10.528]收←◆[KEY] PAGE -> SETTINGS
+
+[17:12:11.139]收←◆[NET] +++ sent, exiting transparent mode
+
+[17:12:11.781]收←◆[NET] AT-> AT+CIPCLOSE
+
+[17:12:11.923]收←◆[NET] AT<- found "CLOSED" (28 bytes rx)
+[NET] TIME connection closed
+
+[17:12:12.114]收←◆
+[NET] T3 start, state=4
+[NET] AT-> AT+CIPSTART="TCP","api.seniverse.com",80
+
+[17:12:12.327]收←◆[NET] AT<- found "CONNECT" (58 bytes rx)
+[NET] TCP connected, entering transparent mode
+
+[17:12:12.538]收←◆[NET] AT-> AT+CIPMODE=1
+
+[17:12:12.681]收←◆[NET] AT<- found "OK" (21 bytes rx)
+
+[17:12:12.837]收←◆[NET] AT-> AT+CIPSEND
+
+[17:12:12.978]收←◆[NET] AT<- found ">" (22 bytes rx)
+
+[17:12:13.142]收←◆[NET] HTTP GET WEATHER sent
+
+[17:12:13.291]收←◆[NET] AT<- found "last_update" (267 bytes rx)
+[NET] HTTP response received (267 bytes)
+
+[17:12:13.511]收←◆Weather code: 13
+Weather temp: 24C
+
+[17:12:13.578]收←◆[NET] WEATHER fetch done, code=13 temp=24C, state->5
+
+[17:12:14.701]收←◆[NET] +++ sent, exiting transparent mode
+
+[17:12:15.332]收←◆[NET] AT-> AT+CIPCLOSE
+
+[17:12:15.474]收←◆[NET] AT<- found "CLOSED" (28 bytes rx)
+[NET] WEATHER connection closed
+
+[17:12:16.454]收←◆[KEY] PAGE -> MAIN
+
+[17:12:16.526]收←◆[RTC] 2026-07-30 17:12:15 Wk4 | WCode:13 T:28C H:84% | v=1
+
+[17:12:16.734]收←◆[RTC] 2026-07-30 17:12:16 Wk4 | WCode:13 T:28C H:85% | v=1
+
+[17:12:17.552]收←◆[KEY] PAGE -> SETTINGS
+
+[17:12:19.310]收←◆[KEY] PAGE -> MAIN
+
+[17:12:19.385]收←◆[RTC] 2026-07-30 17:12:18 Wk4 | WCode:13 T:28C H:85% | v=1
+
+[17:12:19.862]收←◆[RTC] 2026-07-30 17:12:19 Wk4 | WCode:13 T:28C H:85% | v=1
+
+[17:12:20.275]收←◆[KEY] PAGE -> SETTINGS
+
+[17:12:21.191]收←◆[KEY] PAGE -> MAIN
+
+[17:12:21.411]收←◆[RTC] 2026-07-30 17:12:21 Wk4 | WCode:13 T:28C H:85% | v=1
+
+[17:12:22.094]收←◆[KEY] PAGE -> SETTINGS
+
+[17:12:23.490]收←◆[KEY] PAGE -> MAIN
+
+[17:12:23.564]收←◆[RTC] 2026-07-30 17:12:22 Wk4 | WCode:13 T:28C H:84% | v=1
+
+[17:12:23.772]收←◆[RTC] 2026-07-30 17:12:23 Wk4 | WCode:13 T:28C H:85% | v=1
+
+[17:12:24.860]收←◆[KEY] PAGE -> SETTINGS
+
+[17:12:25.785]收←◆[KEY] PAGE -> MAIN
+
+[17:12:25.861]收←◆[RTC] 2026-07-30 17:12:24 Wk4 | WCode:13 T:28C H:85% | v=1
+
+[17:12:26.067]收←◆[RTC] 2026-07-30 17:12:25 Wk4 | WCode:13 T:28C H:85% | v=1
+
+[17:12:26.887]收←◆[KEY] PAGE -> SETTINGS
+
+[17:12:27.576]收←◆[KEY] PAGE -> MAIN
+
+[17:12:27.650]收←◆[RTC] 2026-07-30 17:12:26 Wk4 | WCode:13 T:28C H:85% | v=1
+
+[17:12:28.129]收←◆[RTC] 2026-07-30 17:12:28 Wk4 | WCode:13 T:28C H:85% | v=1
+
+[17:12:28.946]收←◆[KEY] PAGE -> SETTINGS
+
+[17:12:29.637]收←◆[KEY] PAGE -> MAIN
+
+[17:12:29.712]收←◆[RTC] 2026-07-30 17:12:29 Wk4 | WCode:13 T:28C H:85% | v=1
+
+[17:12:30.190]收←◆[RTC] 2026-07-30 17:12:30 Wk4 | WCode:13 T:28C H:85% | v=1
+
+[17:12:31.009]收←◆[KEY] PAGE -> SETTINGS
+
+[17:12:31.698]收←◆[KEY] PAGE -> MAIN
+
+[17:12:31.774]收←◆[RTC] 2026-07-30 17:12:31 Wk4 | WCode:13 T:28C H:85% | v=1
+
+[17:12:32.468]收←◆[KEY] PAGE -> SETTINGS
+
+[17:12:33.265]收←◆[KEY] PAGE -> MAIN
+
+[17:12:33.340]收←◆[RTC] 2026-07-30 17:12:32 Wk4 | WCode:13 T:28C H:85% | v=1
+
+[17:12:33.547]收←◆[RTC] 2026-07-30 17:12:33 Wk4 | WCode:13 T:28C H:85% | v=1
+
+[17:12:34.095]收←◆[KEY] PAGE -> SETTINGS
+
+[17:12:34.891]收←◆[KEY] PAGE -> MAIN
+
+[17:12:35.112]收←◆[RTC] 2026-07-30 17:12:35 Wk4 | WCode:13 T:28C H:85% | v=1
+
+[17:12:35.525]收←◆[KEY] PAGE -> SETTINGS
+
+[17:12:36.207]收←◆[KEY] PAGE -> MAIN
+
+[17:12:36.428]收←◆[RTC] 2026-07-30 17:12:36 Wk4 | WCode:13 T:28C H:85% | v=1
+
+[17:12:36.840]收←◆[KEY] PAGE -> SETTINGS
+
+[17:12:37.518]收←◆[KEY] PAGE -> MAIN
+
+[17:12:37.741]收←◆[RTC] 2026-07-30 17:12:37 Wk4 | WCode:13 T:28C H:85% | v=1
+
+[17:12:38.153]收←◆[KEY] PAGE -> SETTINGS
+
+[17:12:38.834]收←◆[KEY] PAGE -> MAIN
+
+[17:12:39.053]收←◆[RTC] 2026-07-30 17:12:38 Wk4 | WCode:13 T:28C H:85% | v=1
+
+[17:12:39.466]收←◆[KEY] PAGE -> SETTINGS
+
+[17:12:40.146]收←◆[KEY] PAGE -> MAIN
+
+[17:12:40.368]收←◆[RTC] 2026-07-30 17:12:40 Wk4 | WCode:13 T:28C H:85% | v=1
+
+[17:12:41.185]收←◆[KEY] PAGE -> SETTINGS
+
+[17:12:42.229]收←◆[KEY] PAGE -> MAIN
+
+[17:12:42.303]收←◆[RTC] 2026-07-30 17:12:41 Wk4 | WCode:13 T:28C H:85% | v=1
+
+[17:12:42.510]收←◆[RTC] 2026-07-30 17:12:42 Wk4 | WCode:13 T:28C H:85% | v=1
+
+[17:12:43.528]收←◆[RTC] 2026-07-30 17:12:43 Wk4 | WCode:13 T:28C H:85% | v=1
+
+[17:12:44.545]收←◆[RTC] 2026-07-30 17:12:44 Wk4 | WCode:13 T:28C H:85% | v=1
+
+[17:12:45.564]收←◆[RTC] 2026-07-30 17:12:45 Wk4 | WCode:13 T:28C H:85% | v=1
+
+[17:12:46.582]收←◆[RTC] 2026-07-30 17:12:46 Wk4 | WCode:13 T:28C H:85% | v=1
+
+[17:12:47.815]收←◆[KEY] PAGE -> SETTINGS
+
+[17:12:48.495]收←◆[KEY] PAGE -> MAIN
+
+[17:12:48.571]收←◆[RTC] 2026-07-30 17:12:47 Wk4 | WCode:13 T:28C H:85% | v=1
+
+[17:12:48.778]收←◆[RTC] 2026-07-30 17:12:48 Wk4 | WCode:13 T:28C H:85% | v=1
+
+[17:12:49.191]收←◆[KEY] PAGE -> SETTINGS
+
+[17:12:50.106]收←◆[KEY] PAGE -> MAIN
+
+[17:12:50.327]收←◆[RTC] 2026-07-30 17:12:50 Wk4 | WCode:13 T:28C H:84% | v=1
+
+[17:12:50.875]收←◆[KEY] PAGE -> SETTINGS
+
+[17:12:51.555]收←◆[KEY] PAGE -> MAIN
+
+[17:12:51.775]收←◆[RTC] 2026-07-30 17:12:51 Wk4 | WCode:13 T:28C H:85% | v=1
+
+[17:12:52.728]收←◆[KEY] PAGE -> SETTINGS
+
+[17:12:53.419]收←◆[KEY] PAGE -> MAIN
+
+[17:12:53.494]收←◆[RTC] 2026-07-30 17:12:52 Wk4 | WCode:13 T:28C H:84% | v=1
+
+[17:12:54.042]收←◆[KEY] PAGE -> SETTINGS
+
+[17:12:54.850]收←◆[KEY] PAGE -> MAIN
+
+[17:12:54.925]收←◆[RTC] 2026-07-30 17:12:54 Wk4 | WCode:13 T:28C H:85% | v=1
+
+[17:12:55.267]收←◆[RTC] 2026-07-30 17:12:55 Wk4 | WCode:13 T:28C H:85% | v=1
+
+[17:12:56.285]收←◆[RTC] 2026-07-30 17:12:56 Wk4 | WCode:13 T:28C H:85% | v=1
+
+[17:12:57.303]收←◆[RTC] 2026-07-30 17:12:57 Wk4 | WCode:13 T:28C H:85% | v=1
+
+[17:12:58.321]收←◆[RTC] 2026-07-30 17:12:58 Wk4 | WCode:13 T:28C H:85% | v=1
+
+[17:12:59.339]收←◆[RTC] 2026-07-30 17:12:59 Wk4 | WCode:13 T:28C H:85% | v=1
+
+[17:13:00.356]收←◆[RTC] 2026-07-30 17:13:00 Wk4 | WCode:13 T:28C H:85% | v=1
+
+[17:13:01.374]收←◆[RTC] 2026-07-30 17:13:01 Wk4 | WCode:13 T:28C H:85% | v=1
+
+[17:13:02.392]收←◆[RTC] 2026-07-30 17:13:02 Wk4 | WCode:13 T:28C H:84% | v=1
+
+[17:13:03.409]收←◆[RTC] 2026-07-30 17:13:03 Wk4 | WCode:13 T:28C H:84% | v=1
+
+[17:13:04.427]收←◆[RTC] 2026-07-30 17:13:04 Wk4 | WCode:13 T:28C H:84% | v=1
+
+[17:13:05.443]收←◆[RTC] 2026-07-30 17:13:05 Wk4 | WCode:13 T:28C H:85% | v=1
+
+[17:13:06.461]收←◆[RTC] 2026-07-30 17:13:06 Wk4 | WCode:13 T:28C H:84% | v=1
+
+[17:13:06.875]收←◆[KEY] PAGE -> SETTINGS
+
+[17:13:07.917]收←◆[KEY] PAGE -> MAIN
+
+[17:13:07.992]收←◆[RTC] 2026-07-30 17:13:07 Wk4 | WCode:13 T:28C H:84% | v=1
+
+[17:13:08.604]收←◆[RTC] 2026-07-30 17:13:08 Wk4 | WCode:13 T:28C H:84% | v=1
+
+[17:13:09.558]收←◆[KEY] PAGE -> SETTINGS
+
+[17:13:11.316]收←◆[KEY] PAGE -> MAIN
+
+[17:13:11.390]收←◆[RTC] 2026-07-30 17:13:10 Wk4 | WCode:13 T:28C H:84% | v=1
+
+[17:13:11.868]收←◆[RTC] 2026-07-30 17:13:11 Wk4 | WCode:13 T:28C H:85% | v=1
+
+[17:13:12.885]收←◆[RTC] 2026-07-30 17:13:12 Wk4 | WCode:13 T:28C H:84% | v=1
+
+[17:13:13.704]收←◆[KEY] PAGE -> SETTINGS
+
+[17:13:14.629]收←◆[KEY] PAGE -> MAIN
+
+[17:13:14.704]收←◆[RTC] 2026-07-30 17:13:13 Wk4 | WCode:13 T:28C H:84% | v=1
+
+[17:13:14.911]收←◆[RTC] 2026-07-30 17:13:14 Wk4 | WCode:13 T:28C H:84% | v=1
+
+[17:13:15.461]收←◆[KEY] PAGE -> SETTINGS
+
+[17:13:16.139]收←◆[KEY] PAGE -> MAIN
+
+[17:13:16.359]收←◆[RTC] 2026-07-30 17:13:16 Wk4 | WCode:13 T:28C H:85% | v=1
+
+[17:13:16.772]收←◆[KEY] PAGE -> SETTINGS
+
+[17:13:17.570]收←◆[KEY] PAGE -> MAIN
+
+[17:13:17.792]收←◆[RTC] 2026-07-30 17:13:17 Wk4 | WCode:13 T:28C H:84% | v=1
+
+[17:13:18.610]收←◆[KEY] PAGE -> SETTINGS
+
+[17:13:19.533]收←◆[KEY] PAGE -> MAIN
+
+[17:13:19.608]收←◆[RTC] 2026-07-30 17:13:18 Wk4 | WCode:13 T:28C H:84% | v=1
+
+[17:13:19.816]收←◆[RTC] 2026-07-30 17:13:19 Wk4 | WCode:13 T:28C H:84% | v=1
+
+[17:13:20.363]收←◆[KEY] PAGE -> SETTINGS
+
+[17:13:21.045]收←◆[KEY] PAGE -> MAIN
+
+[17:13:21.263]收←◆[RTC] 2026-07-30 17:13:21 Wk4 | WCode:13 T:28C H:84% | v=1
+
+[17:13:22.352]收←◆[KEY] PAGE -> SETTINGS
+
+[17:13:23.395]收←◆[KEY] PAGE -> MAIN
+
+[17:13:23.470]收←◆[RTC] 2026-07-30 17:13:22 Wk4 | WCode:13 T:28C H:84% | v=1
+
+[17:13:23.677]收←◆[RTC] 2026-07-30 17:13:23 Wk4 | WCode:13 T:28C H:84% | v=1
+
+[17:13:24.694]收←◆[RTC] 2026-07-30 17:13:24 Wk4 | WCode:13 T:28C H:84% | v=1
+
+[17:13:25.712]收←◆[RTC] 2026-07-30 17:13:25 Wk4 | WCode:13 T:28C H:84% | v=1
+
+[17:13:26.730]收←◆[RTC] 2026-07-30 17:13:26 Wk4 | WCode:13 T:28C H:84% | v=1
+
+[17:13:27.746]收←◆[RTC] 2026-07-30 17:13:27 Wk4 | WCode:13 T:28C H:84% | v=1
+
+[17:13:28.763]收←◆[RTC] 2026-07-30 17:13:28 Wk4 | WCode:13 T:28C H:84% | v=1
+
+[17:13:29.781]收←◆[RTC] 2026-07-30 17:13:29 Wk4 | WCode:13 T:28C H:84% | v=1
+
+[17:13:30.799]收←◆[RTC] 2026-07-30 17:13:30 Wk4 | WCode:13 T:28C H:84% | v=1
+
+[17:13:31.816]收←◆[RTC] 2026-07-30 17:13:31 Wk4 | WCode:13 T:28C H:84% | v=1
+
+[17:13:32.839]收←◆[RTC] 2026-07-30 17:13:32 Wk4 | WCode:13 T:28C H:84% | v=1
+
+[17:13:33.852]收←◆[RTC] 2026-07-30 17:13:33 Wk4 | WCode:13 T:28C H:84% | v=1
+
+[17:13:34.868]收←◆[RTC] 2026-07-30 17:13:34 Wk4 | WCode:13 T:28C H:84% | v=1
+
+[17:13:35.888]收←◆[RTC] 2026-07-30 17:13:35 Wk4 | WCode:13 T:28C H:84% | v=1
+
+[17:13:36.905]收←◆[RTC] 2026-07-30 17:13:36 Wk4 | WCode:13 T:28C H:84% | v=1
+
+[17:13:37.922]收←◆[RTC] 2026-07-30 17:13:37 Wk4 | WCode:13 T:28C H:84% | v=1
+
+[17:13:38.940]收←◆[RTC] 2026-07-30 17:13:38 Wk4 | WCode:13 T:28C H:84% | v=1
+
+[17:13:39.958]收←◆[RTC] 2026-07-30 17:13:39 Wk4 | WCode:13 T:28C H:84% | v=1
+
+[17:13:40.975]收←◆[RTC] 2026-07-30 17:13:40 Wk4 | WCode:13 T:28C H:84% | v=1
+
+[17:13:41.993]收←◆[RTC] 2026-07-30 17:13:41 Wk4 | WCode:13 T:28C H:84% | v=1
+
+[17:13:43.010]收←◆[RTC] 2026-07-30 17:13:42 Wk4 | WCode:13 T:28C H:84% | v=1
+
+[17:13:44.028]收←◆[RTC] 2026-07-30 17:13:43 Wk4 | WCode:13 T:28C H:84% | v=1
+
+[17:13:44.765]收←◆[RTC] 2026-07-30 17:13:43 Wk4 | WCode:13 T:29C H:83% | v=1
+
+[17:13:44.961]收←◆[RTC] 2026-07-30 17:13:43 Wk4 | WCode:13 T:28C H:84% | v=1
+
+[17:13:45.169]收←◆[RTC] 2026-07-30 17:13:45 Wk4 | WCode:13 T:28C H:84% | v=1
+
+[17:13:46.186]收←◆[RTC] 2026-07-30 17:13:46 Wk4 | WCode:13 T:28C H:84% | v=1
+
+[17:13:47.203]收←◆[RTC] 2026-07-30 17:13:47 Wk4 | WCode:13 T:28C H:84% | v=1
+
+[17:13:48.222]收←◆[RTC] 2026-07-30 17:13:48 Wk4 | WCode:13 T:28C H:84% | v=1
+
+[17:13:49.239]收←◆[RTC] 2026-07-30 17:13:49 Wk4 | WCode:13 T:28C H:84% | v=1
+
+[17:13:50.256]收←◆[RTC] 2026-07-30 17:13:50 Wk4 | WCode:13 T:28C H:83% | v=1
+
+[17:13:51.274]收←◆[RTC] 2026-07-30 17:13:51 Wk4 | WCode:13 T:28C H:84% | v=1

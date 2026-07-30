@@ -1,4 +1,4 @@
-
+--cpu Cortex-M3
 "..\..\output\startup_stm32f10x_md.o"
 "..\..\output\core_cm3.o"
 "..\..\output\system_stm32f10x.o"
@@ -45,6 +45,7 @@
 "..\..\output\app_time.o"
 "..\..\output\app_settings.o"
 "..\..\output\app_net.o"
---ro-base 0x08000000 --entry 0x08000000 --rw-base 0x20000000 --strict --map --load_addr_map_info --xref --callgraph --symbols
+--library_type=microlib --strict --scatter "..\..\Output\Template.sct"
+--summary_stderr --info summarysizes --map --load_addr_map_info --xref --callgraph --symbols
 --info sizes --info totals --info unused --info veneers
 --list "..\..\Listing\Template.map" -o ..\..\Output\Template.axf

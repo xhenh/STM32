@@ -29,6 +29,9 @@ uint8_t         g_humidity      = 0;
 char            cStr[1500]      = {0};   /* shared HTTP buffer */
 uint32_t        g_ntp_parse_tick = 0;    /* time_i captured when NTP response parsed */
 
+volatile uint8_t g_key_page_req    = 0;   /* EXTI ISR → main loop: page switch requested */
+volatile uint8_t g_key_refresh_req = 0;   /* EXTI ISR → main loop: net refresh requested */
+
 /********************************** DS1302 RTC (hardware clock — absolute authority) **********************************/
 uint16_t g_rtc_year = 2000;
 uint8_t  g_rtc_mon  = 1;
@@ -227,59 +230,42 @@ void App_Run(void)
 {
     uint32_t tick_100ms = 0;
     uint32_t tick_1s    = 0;
-    uint8_t  key_page_prev     = 0;   /* 0 = not pressed */
-    uint8_t  key_refresh_prev  = 0;
 
     NetTask_Init();
 
     while (1)
     {
-        /* ===== 前台：每轮循环都跑，不门控 ===== */
+        /* ===== 前台：EXIT 中断驱动的按键标志检查 (最高响应优先级) ===== */
 
-        /* ---- KEY_PAGE (PA8): edge-detect toggle main/settings (non-blocking) ---- */
+        /* ---- KEY_PAGE: EXTI on PA8, ISR sets g_key_page_req ---- */
+        if (g_key_page_req)
         {
-            uint8_t key_page_now = KEY_PAGE_RD;
-            if (key_page_prev == 0 && key_page_now == 1)
+            g_key_page_req = 0;
+            if (g_page == PAGE_MAIN)
             {
-                static uint32_t key_page_db = 0;
-                if ((time_i - key_page_db) > 50)
-                {
-                    key_page_db = time_i;
-                    if (g_page == PAGE_MAIN)
-                    {
-                        g_page = PAGE_SETTINGS;
-                        g_set_mode = SET_NORMAL;
-                        OLED_Clear();
-                        printf("[KEY] PAGE -> SETTINGS\r\n");
-                    }
-                    else
-                    {
-                        g_page = PAGE_MAIN;
-                        g_set_mode = SET_NORMAL;
-                        OLED_Clear();
-                        Index_Static();
-                        Weather_Display(g_weather_code);
-                        printf("[KEY] PAGE -> MAIN\r\n");
-                    }
-                    LED1 = 1;
-                }
+                g_page = PAGE_SETTINGS;
+                g_set_mode = SET_NORMAL;
+                OLED_Clear();
+                printf("[KEY] PAGE -> SETTINGS\r\n");
             }
-            key_page_prev = key_page_now;
+            else
+            {
+                g_page = PAGE_MAIN;
+                g_set_mode = SET_NORMAL;
+                OLED_Clear();
+                Index_Static();
+                Weather_Display(g_weather_code);
+                printf("[KEY] PAGE -> MAIN\r\n");
+            }
+            LED1 = 1;
         }
 
-        /* ---- KEY_REFRESH (PA4): edge-detect trigger net sync (non-blocking) ---- */
+        /* ---- KEY_REFRESH: EXTI on PA4, ISR sets g_key_refresh_req ---- */
+        if (g_key_refresh_req)
         {
-            uint8_t key_refresh_now = KEY_REFRESH_RD;
-            if (key_refresh_prev == 0 && key_refresh_now == 1)
-            {
-                static uint32_t key_refresh_db = 0;
-                if ((time_i - key_refresh_db) > 50) {
-                    key_refresh_db = time_i;
-                    g_net_manual_trigger = 1;
-                    printf("[KEY] REFRESH pressed, trigger net sync\r\n");
-                }
-            }
-            key_refresh_prev = key_refresh_now;
+            g_key_refresh_req = 0;
+            g_net_manual_trigger = 1;
+            printf("[KEY] REFRESH pressed, trigger net sync\r\n");
         }
 
         /* ===== 中台：每 100ms 执行 ===== */

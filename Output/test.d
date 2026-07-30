@@ -5,8 +5,9 @@
 ..\..\output\test.o: C:\Keil_v5\ARM\ARMCC\Bin\..\include\stdint.h
 ..\..\output\test.o: ..\..\Libraries\CMSIS\system_stm32f10x.h
 ..\..\output\test.o: ..\..\User\stm32f10x_conf.h
-..\..\output\test.o: ..\..\Libraries\FWlib\inc\stm32f10x_gpio.h
+..\..\output\test.o: ..\..\Libraries\FWlib\inc\stm32f10x_exti.h
 ..\..\output\test.o: ..\..\Libraries\CMSIS\stm32f10x.h
+..\..\output\test.o: ..\..\Libraries\FWlib\inc\stm32f10x_gpio.h
 ..\..\output\test.o: ..\..\Libraries\FWlib\inc\stm32f10x_rcc.h
 ..\..\output\test.o: ..\..\Libraries\FWlib\inc\stm32f10x_tim.h
 ..\..\output\test.o: ..\..\Libraries\FWlib\inc\stm32f10x_usart.h
